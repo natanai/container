@@ -25,3 +25,15 @@ Read this record before changing the design. `model.js` is the single source for
 ## Public presentation
 
 The shareable site is a nearly wordless set of interactive dioramas. Labels are optional, hidden by default; essential interaction controls remain visible. Keep technical caveats and design decisions in this record rather than duplicating explanatory prose on the website. This is a presentation change only: the approved membrane mesh and proposed connector are unchanged.
+
+## Walkthrough and shared vocabulary
+
+Use **cup** for one measured module, **membrane** for its retractable bottom, **thumb tab** for the actuator, **fixed anchor**, **moving attachment**, **cord**, **retaining track**, **stack lock** for the separate connector, **top lid** and **base lid** for the optional closures. Use open/close for membranes and stack/detach for cups. Avoid calling the membrane a lid or implying that a stack lock is a membrane latch. Canonical UI vocabulary is exported from `walk-model.js`.
+
+The public walkthrough illustrates building a stack, filling it with flour, isolating the bottom cup, isolating and removing a middle cup, and relocating an empty top cup to the bottom. All cups retain their own bottom membrane. Close the membrane immediately above a target to retain the upper column and close the target's own membrane before detaching it. Keep the base lid under the lower column when removing a middle cup. For relocation, close the source's bottom membrane before transferring the base lid and moving the empty cup underneath; open the source membrane to fill the new bottom cup, then close it again. Both detach and release options are illustrated for a bottom cup.
+
+The walkthrough is a discrete ideal-volume model in quarter-cup units, not a powder-flow solver. It assumes perfect isolation and settling, full cups where selected, compatible stack locks and manually supported detached sections. Illustrative lid attachment and flour fill are not new engineered parts. No proof of leak-tightness, closure under load, volumetric precision or safe detachment is implied. The membrane geometry is unchanged and reused from the shared renderer. Presentation terminology is a proposed working vocabulary.
+
+## Presentation language and stack study
+
+The public visual grammar follows pre-midi / pre-programmed: black canvas, monospace, thin square borders, bracketed text controls and restrained signal color. The AllNeeds physical-device approach informs object-centered interaction. The approved membrane mesh remains unchanged. The stack and walkthrough share one cup renderer with a shallow side projection. The proposed stack lock has an unwrapped slot view showing insertion followed by rotation, not a finalized mechanical profile. No geometry or dimensions are newly approved. The walkthrough models ideal flour conservation, not physical flow.
