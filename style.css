@@ -30,3 +30,16 @@ main{max-width:1120px;gap:12px}.card{padding:12px 14px}.walkthrough{max-width:no
 .lab-stop{display:block;margin:0 auto 6px;background:#d6b786!important;color:#1b211a!important;width:46px;min-height:42px!important}
 .lab-info{margin-top:3px}
 .lab-message:empty{display:none}
+
+/* Controls are discoverable in the order people encounter them, not hidden in a toolbar. */
+.lab-top{justify-content:flex-end;min-height:36px}.lab-top-actions button{min-height:36px;height:36px}
+.lab-supplies{padding:0 0 10px}.lab-bag{padding:6px 2px;gap:1px}.lab-bag svg{width:34px;height:38px}.lab-bag small{font-size:11px}
+.lab-build{display:flex;justify-content:center;padding:2px 0 8px}
+.lab .lab-parts{width:auto;min-width:138px;gap:9px;padding:8px 13px;font-size:15px;font-weight:600;border-color:#637c69!important;background:#24392a!important;color:#e4f2e7}
+#lab-parts-symbol{font-size:24px;line-height:1;font-weight:400}
+.lab-parts .parts-chevron{width:16px;height:16px;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;transition:transform .18s}
+.lab-parts[aria-expanded=true] .parts-chevron{transform:rotate(180deg)}
+.lab-shelf{padding:0 0 9px}.lab-size{background:#16221a!important;border-color:#3e5946!important}.lab-size svg{height:60px}.lab-size span{font-size:15px}
+.lab-stage{min-height:0;background:#0a100c;border-color:#26362b}.lab-stage svg{min-height:0}
+.lab-readout{font-size:12px;padding:7px 1px}.lab-meter{font-size:11px}
+.lab-bag[aria-pressed=true]{box-shadow:inset 0 0 0 1px #a4d8b4;background:#2a4332!important}.lab-bag[aria-pressed=true] small{color:#ebf7ed;font-weight:600}

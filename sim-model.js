@@ -35,6 +35,14 @@ function send(s,g,source,dest,n){
 }
 // Flow is local and incremental: material cannot cross closed membranes or a base lid.
 // Bottom-up evaluation makes downstream capacity available first; no teleporting across a cup in one tick.
+export function reachableRoom(s,g){
+ let room=0;
+ for(let i=0;i<g.ids.length;i++){
+  const c=cupOf(s,g.ids[i]);room+=c.capacity-amount(c);
+  if(c.closed)return room;
+ }
+ return g.base?room:Infinity;
+}
 export function tick(s){
  s.flows=[];
  for(const g of s.groups){
@@ -52,11 +60,14 @@ export function tick(s){
   const g=s.groups.find(g=>g.id===p.group);
   if(!g||g.top||!s.bags[p.kind])s.pouring=null;
   else{
-   const c=cupOf(s,g.ids[0]),n=Math.min(ingredients[p.kind].rate,s.bags[p.kind]),accepted=Math.min(n,c.capacity-amount(c));
+   const c=cupOf(s,g.ids[0]);
+   const room=p.stopAtFull?reachableRoom(s,g):Infinity;
+   const n=p.stopAtFull?Math.min(ingredients[p.kind].rate,s.bags[p.kind],room,c.capacity-amount(c)):Math.min(ingredients[p.kind].rate,s.bags[p.kind]);
+   const accepted=Math.min(n,c.capacity-amount(c));
    s.bags[p.kind]-=n;s.added[p.kind]+=n;
    push(c,{kind:p.kind,amount:accepted});s.spill[p.kind]+=n-accepted;
-   s.flows.push({from:null,to:c.id,group:g.id,kind:p.kind,amount:n});
-   if(!s.bags[p.kind])s.pouring=null;
+   if(n>0)s.flows.push({from:null,to:c.id,group:g.id,kind:p.kind,amount:n});
+   if(!s.bags[p.kind]||(p.stopAtFull&&reachableRoom(s,g)===0))s.pouring=null;
   }
  }
  return s.flows.length>0;

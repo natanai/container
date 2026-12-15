@@ -4,12 +4,13 @@
 <div class="toolbar"><button id="labels" aria-pressed="false" aria-label="Toggle illustration labels" title="Labels"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7v.1"/></svg></button></div>
 <section aria-label="Interactive ingredient laboratory">
 <div class="card lab">
-<div class="lab-top"><button id="lab-parts" class="lab-parts" aria-label="Show cup sizes" aria-expanded="false" aria-controls="lab-shelf" title="Add cups"><span aria-hidden="true">+</span><svg viewBox="0 0 32 28" aria-hidden="true"><ellipse cx="16" cy="5" rx="10" ry="3.4"/><path d="M6 5v16a10 3.4 0 0 0 20 0V5M5 21a11 4 0 0 0 22 0"/></svg></button><div class="lab-top-actions"><button id="lab-undo" aria-label="Undo last operation" title="Undo">↶</button><button id="lab-reset" aria-label="Reset simulation" title="Reset">↻</button></div></div>
-<div class="lab-shelf" id="lab-shelf" aria-label="Cup sizes" hidden></div>
+<div class="lab-top"><div class="lab-top-actions"><button id="lab-undo" aria-label="Undo last operation" title="Undo">↶</button><button id="lab-reset" aria-label="Reset simulation" title="Reset">↻</button></div></div>
 <div class="lab-supplies" id="lab-bags" aria-label="Ingredient bags"></div>
+<div class="lab-build"><button id="lab-parts" class="lab-parts" aria-label="Add cup" aria-expanded="false" aria-controls="lab-shelf"><span id="lab-parts-symbol" aria-hidden="true">+</span><span>Add cup</span><svg class="parts-chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg></button></div>
+<div class="lab-shelf" id="lab-shelf" aria-label="Cup sizes" hidden></div>
 <div class="lab-stage" id="lab-stage"><svg id="lab-scene" viewBox="0 0 360 340" role="img" aria-label="Interactive cups and stacks"></svg></div>
 <div class="lab-readout" aria-live="polite"><span id="lab-selection"></span><span id="lab-volume"></span></div>
-<button id="lab-stop" class="lab-stop" aria-label="Stop pouring" hidden>■</button>
+<button id="lab-stop" class="lab-stop" aria-label="Stop pouring" hidden><span aria-hidden="true">■</span> Stop</button>
 <details class="lab-tools"><summary aria-label="More actions" title="More actions">···</summary><div id="lab-context" class="lab-context"></div>
 <div class="lab-pour"><button id="lab-pour" class="lab-primary">pour</button><button id="lab-bowl" title="Place bowl below selected stack">bowl</button></div></details>
 <div class="lab-meter"><span id="lab-contained"></span><span id="lab-caught"></span><span id="lab-spill"></span></div>

@@ -1,6 +1,6 @@
 import {design} from "./model.js";
 import {drawCup,drawLid,cupHeight} from "./app.js";
-import {UNIT,CAPACITIES,MAX_CUPS,ingredients,amount,groupOf,cupOf,fresh,addCup,tick,split,canJoin,join,removeCup,totals,valid,volume,assemble,finishAssembly} from "./sim-model.js";
+import {UNIT,CAPACITIES,MAX_CUPS,ingredients,amount,groupOf,cupOf,fresh,addCup,tick,split,canJoin,join,removeCup,totals,valid,volume,assemble,finishAssembly,reachableRoom} from "./sim-model.js";
 const $=id=>document.getElementById(id),NS="http://www.w3.org/2000/svg";
 let s=fresh(),history=[],joining=null,message="",frame=0,bagDrag=null,suppressBagClick=false;
 let palette=false,assembly=null,drag=null,sceneLayout=[],suppressCupClick=false;
@@ -69,7 +69,7 @@ function scene(){
    const g=row[j],cx=cell*(j+.5),top0=baseline-gh(g);let top=top0;
    sceneLayout.push({id:g.id,cx,top:top0,bottom:baseline,sc,cell});
    const selectedGroup=group()?.id===g.id;
-   if(selectedGroup)svg(root,"rect",{x:cx-cell/2+3,y:rowY+3,width:cell-6,height:baseline-rowY+62,rx:10,fill:"#142019","fill-opacity":.45,stroke:"#405849","stroke-width":.65});
+   
    if(joining&&g.id!==joining.id)svg(root,"rect",{x:cx-cell/2+4,y:rowY+4,width:cell-8,height:baseline-rowY+60,rx:9,class:"lab-join-target"});
    for(let i=0;i<g.ids.length;i++){
     const id=g.ids[i],c=cupOf(s,id),h=hr(c),prev=i?cupOf(s,g.ids[i-1]):null;
@@ -86,7 +86,7 @@ function scene(){
     if(assembly?.gate===id&&progress>=.26&&progress<.66){const rr=design.outerRadius*sc+8,ey=rr*.24;svg(root,"path",{d:"M"+(cx-rr)+" "+(y+h)+" A"+rr+" "+ey+" 0 0 0 "+(cx+rr*.82)+" "+(y+h+ey*.6)+" l-8 1 m8 -1 l-3 7",stroke:"#b4d6bd","stroke-width":1.8,fill:"none","pointer-events":"none"})}
     // Minimum tap target; actual gate has its own compact hit region.
     hit(root,{x:cx-design.radius*sc,y:top,width:design.radius*sc*2,height:Math.max(5,h-5),"data-cup":id,"data-body":id},()=>select(id),volume(c.capacity)+" cup, "+volume(amount(c))+" filled");
-    hit(root,{x:cx-design.outerRadius*sc,y:top+h-4,width:design.outerRadius*sc*2,height:Math.max(10,seam+5),"data-cup":id,"data-gate":id},()=>membrane(id),(c.closed?"Open":"Close")+" "+volume(c.capacity)+" cup membrane");
+    hit(root,{x:cx-design.outerRadius*sc,y:top+h-4,width:design.outerRadius*sc*2,height:Math.max(15,design.outerRadius*sc*Math.cos(design.cupView.tilt)+design.rimDepth*sc+4),"data-cup":id,"data-gate":id},()=>membrane(id),(c.closed?"Open":"Close")+" "+volume(c.capacity)+" cup membrane");
     top+=h+seam;
    }
    if(g.top)drawLid(root,{cx,cy:top0-3,scale:sc});
@@ -98,7 +98,7 @@ function scene(){
   }
   rowY=baseline+72;
  }
- root.setAttribute("viewBox","0 0 360 "+Math.max(235,rowY));
+ root.setAttribute("viewBox","0 0 360 "+Math.max(200,rowY));
  if(drag?.target)drawSnapGuide(root,drag.target);
  for(const f of s.flows){
   const to=layout.get(f.to),from=layout.get(f.from);
@@ -113,11 +113,21 @@ function scene(){
 }
 function startPour(g,kind){
  if(!g||g.top||!s.bags[kind]||joining||assembly)return false;
- save();s.ingredient=kind;s.pouring={group:g.id,kind};say("");render();return true
+ if(reachableRoom(s,g)===0){say("Cup is full.");return false}
+ save();s.ingredient=kind;s.pouring={group:g.id,kind,stopAtFull:true};say("");render();return true
+}
+function tapBag(kind){
+ if(assembly)return;
+ if(s.pouring?.kind===kind){s.pouring=null;say("");render();return}
+ const g=group()||s.groups[0];
+ if(!g){say("Add a cup.");return}
+ if(g.top){say("Remove the top lid to pour.");return}
+ if(!s.bags[kind]){mutate(()=>{s.bags[kind]=8000;s.ingredient=kind});return}
+ startPour(g,kind)
 }
 function attachBagGesture(b,kind){
  b.addEventListener("pointerdown",e=>{
-  if(assembly||e.button!==0||!s.bags[kind])return;
+  if(assembly||e.button!==0)return;
   bagDrag={id:e.pointerId,x:e.clientX,y:e.clientY,kind,ghost:null};
   b.setPointerCapture?.(e.pointerId);
  });
@@ -133,10 +143,14 @@ function attachBagGesture(b,kind){
  });
  const finish=e=>{
   const d=bagDrag;if(!d||d.id!==e.pointerId)return;bagDrag=null;
-  if(!d.ghost)return;
+  if(!d.ghost){
+   // Handle touch release directly; a synthetic click is not required on Safari.
+   if(e.type==="pointerup"){suppressBagClick=true;setTimeout(()=>{suppressBagClick=false},350);tapBag(kind)}
+   return
+  }
   d.ghost.remove();suppressBagClick=true;
   // A pointer-generated click follows pointerup; suppress it without swallowing future taps.
-  setTimeout(()=>{suppressBagClick=false},0);
+  setTimeout(()=>{suppressBagClick=false},350);
   if(e.type==="pointercancel")return;
   const target=document.elementFromPoint(e.clientX,e.clientY)?.closest("[data-cup]");
   if(!target){say("Drop the bag on a cup.");return}
@@ -149,10 +163,10 @@ function attachBagGesture(b,kind){
 function renderBags(){
  const el=$("lab-bags");el.replaceChildren();
  for(const [kind,material] of Object.entries(ingredients)){
-  const b=button(el,"",()=>{if(suppressBagClick||assembly)return;s.ingredient=kind;if(s.pouring)s.pouring=null;say("");render()},{pressed:s.ingredient===kind,aria:"Select "+kind});b.className="lab-bag";attachBagGesture(b,kind);
+  const b=button(el,"",()=>{if(suppressBagClick||assembly)return;tapBag(kind)},{pressed:s.pouring?.kind===kind,aria:s.pouring?.kind===kind?"Stop pouring "+kind:"Pour "+kind});b.className="lab-bag";attachBagGesture(b,kind);
   const icon=svg(b,"svg",{viewBox:"-23 -24 46 50","aria-hidden":"true"});bagArt(icon,kind);
   const name=document.createElement("span");name.textContent=material.name;b.append(name);
-  const value=document.createElement("small");value.id="bag-"+kind;value.textContent=volume(s.bags[kind])+" cup";b.append(value);
+  const value=document.createElement("small");value.id="bag-"+kind;value.textContent=s.pouring?.kind===kind?"■ Stop":s.bags[kind]?volume(s.bags[kind])+" cups":"↻ Refill";b.append(value);
  }
 }
 // Pointer gestures are bound to stable elements, not the redrawable SVG children.
@@ -241,6 +255,9 @@ function moveDrag(e){
 function endDrag(e){
  const d=drag;if(!d||d.pointer!==e.pointerId)return;drag=null;
  if(!d.ghost){
+  if(e.type==="pointerup"&&d.capacity&&Math.hypot(e.clientX-d.x,e.clientY-d.y)<12){
+   suppressCupClick=true;setTimeout(()=>{suppressCupClick=false},350);tapSize(d.capacity);return
+  }
   if(e.type==="pointerup"&&d.host===$("lab-scene")&&Math.hypot(e.clientX-d.x,e.clientY-d.y)<12){
    if(d.gateTap)membrane(d.gateTap);else if(d.tapId)select(d.tapId);
    suppressCupClick=true;setTimeout(()=>{suppressCupClick=false},0)
@@ -248,7 +265,7 @@ function endDrag(e){
   return
  }
  d.ghost.remove();clearGuide();suppressCupClick=true;
- setTimeout(()=>{suppressCupClick=false},0);
+ setTimeout(()=>{suppressCupClick=false},350);
  if(e.type!=="pointerup")return;
  const target=targetFor(e,d.source);
  if(d.capacity){
@@ -264,12 +281,21 @@ function endDrag(e){
   else startAssembly(target.id,d.source);
  }
 }
+function tapSize(capacity){
+ if(assembly||s.cups.length>=MAX_CUPS)return;
+ const dest=group()||s.groups[0];
+ save();
+ if(!addCup(s,capacity)){history.pop();return}
+ const added=group();
+ if(dest&&startAssembly(added.id,dest.id,{saved:true}))return;
+ palette=false;say("");render()
+}
 function renderShelf(){
  const el=$("lab-shelf");el.hidden=!palette;el.replaceChildren();
- $("lab-parts").setAttribute("aria-expanded",String(palette));$("lab-parts").disabled=!!assembly||s.cups.length>=MAX_CUPS;
+ $("lab-parts").setAttribute("aria-expanded",String(palette));$("lab-parts-symbol").textContent=palette?"−":"+";$("lab-parts").disabled=!!assembly||s.cups.length>=MAX_CUPS;
  if(!palette)return;
  for(const capacity of CAPACITIES){
-  const b=button(el,"",()=>{if(suppressCupClick||assembly)return;mutate(()=>{const ok=addCup(s,capacity);if(ok)palette=false;return ok})},{disabled:s.cups.length>=MAX_CUPS,aria:"Add "+volume(capacity)+" cup"});
+  const b=button(el,"",()=>{if(suppressCupClick||assembly)return;tapSize(capacity)},{disabled:s.cups.length>=MAX_CUPS,aria:"Stack "+volume(capacity)+" cup"});
   b.className="lab-size";
   const preview=svg(b,"svg",{viewBox:"0 0 72 80","aria-hidden":"true"});
   const sc=.27,h=cupHeight(capacity/250)*sc;
@@ -309,10 +335,10 @@ function readout(){
  $("lab-contained").textContent="in cups "+volume(sum(totals(s)));
  $("lab-caught").textContent="bowl "+volume(sum(s.bowl));
  $("lab-spill").textContent="spill "+volume(sum(s.spill));
- for(const k of Object.keys(ingredients)){const b=$("bag-"+k);if(b)b.textContent=volume(s.bags[k])+" cup"}
+ for(const k of Object.keys(ingredients)){const b=$("bag-"+k);if(b){b.textContent=s.pouring?.kind===k?"■ Stop":s.bags[k]?volume(s.bags[k])+" cups":"↻ Refill";const parent=b.parentElement;parent?.setAttribute("aria-pressed",String(s.pouring?.kind===k));parent?.setAttribute("aria-label",s.pouring?.kind===k?"Stop pouring "+k:"Pour "+k)}}
  $("lab-pour").textContent=s.pouring?"Stop pouring":"Pour "+s.ingredient;
  $("lab-pour").setAttribute("aria-pressed",String(!!s.pouring));
- $("lab-stop").hidden=!s.pouring;
+ $("lab-stop").hidden=true;
  $("lab-pour").disabled=!!assembly||(!s.pouring&&(!g||g.top||!s.bags[s.ingredient]||!!joining));
  $("lab-bowl").textContent=g&&s.bowlGroup===g.id?"Remove bowl":"Place bowl";
  $("lab-bowl").disabled=!!assembly||!g||!!joining;
