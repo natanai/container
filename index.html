@@ -2,13 +2,18 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark light"><meta name="theme-color" content="#000000"><link rel="icon" href="./favicon.svg" type="image/svg+xml"><title>container</title><link rel="stylesheet" href="./style.css"></head>
 <body><main>
 <div class="toolbar"><button id="labels" aria-pressed="false" aria-label="Toggle illustration labels" title="Labels"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7v.1"/></svg></button></div>
-<section aria-label="Interactive flour walkthrough">
-<div class="card walkthrough">
-<nav id="walk-scenarios" aria-label="Use cases"></nav>
-<div class="walk-head"><span id="walk-title">Build your flour bin</span><button id="walk-reset" title="Start over" aria-label="Start over">↺</button></div>
-<svg id="walk-scene" viewBox="0 0 340 330" role="img" aria-label="Interactive flour bin walkthrough"></svg>
-<div id="walk-build"></div><div id="walk-actions" class="walk-actions"></div>
-<div class="walk-foot"><button id="walk-back" aria-label="Previous step">‹</button><output id="walk-progress"></output><span class="concept">Concept</span></div>
+<section aria-label="Interactive ingredient laboratory">
+<div class="card lab">
+<div class="lab-top"><div class="lab-title">ingredient lab</div><div class="lab-top-actions"><button id="lab-undo" aria-label="Undo last operation" title="Undo">↶</button><button id="lab-reset" aria-label="Reset simulation" title="Reset">↻</button></div></div>
+<div class="lab-supplies" id="lab-bags" aria-label="Ingredient bags"></div>
+<div class="lab-stage" id="lab-stage"><svg id="lab-scene" viewBox="0 0 360 340" role="img" aria-label="Interactive cups and stacks"></svg></div>
+<div class="lab-readout" aria-live="polite"><span id="lab-selection"></span><span id="lab-volume"></span></div>
+<div id="lab-context" class="lab-context"></div>
+<div class="lab-pour"><button id="lab-pour" class="lab-primary">pour</button><button id="lab-bowl" title="Place bowl below selected stack">bowl</button></div>
+<div class="lab-shelf" id="lab-shelf" aria-label="Add measuring cups"></div>
+<div class="lab-meter"><span id="lab-contained"></span><span id="lab-caught"></span><span id="lab-spill"></span></div>
+<div id="lab-message" role="status" class="lab-message"></div>
+<details class="lab-info"><summary>model assumptions</summary>Ideal volumes, gravity-directed transfer and perfect membrane seals. Ingredient colors and flow rates are illustrative, not measured. No packing, friction, bridging or leakage model.</details>
 </div></section>
 <section aria-label="Membrane concept">
 <div class="card">
@@ -19,4 +24,4 @@
 </div></section>
 <section aria-label="Stack and proposed interlock">
 <div class="card"><div class="walk-head">stack / twist-to-lock</div><svg id="stack" viewBox="0 0 340 365" role="img" aria-label="Three stackable cups with identical retractable bottom gates"></svg><div class="controls"><div class="control-title"><label for="join">stack lock</label><output id="joinState" for="join"></output></div><input id="join" aria-label="Stack assembly" type="range" min="0" max="100" value="0"></div><svg id="connector" viewBox="0 0 300 150" role="img" aria-label="Proposed independent cup connector cross-section"></svg></div></section>
-<noscript>Enable JavaScript to use the illustrations.</noscript></main><script type="module" src="./app.js"></script><script type="module" src="./walkthrough.js"></script></body></html>
+<noscript>Enable JavaScript to use the illustrations.</noscript></main><script type="module" src="./app.js"></script><script type="module" src="./sim.js"></script></body></html>

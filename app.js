@@ -1,5 +1,4 @@
-import {design,membraneModel,project,triangles} from "./model.js";
-import {terms} from "./walk-model.js";
+import {design,membraneModel,project,triangles,terms} from "./model.js";
 const $=id=>document.getElementById(id);
 const S="http://www.w3.org/2000/svg";
 function node(tag,attrs={},content){const e=document.createElementNS(S,tag);for(const [k,v] of Object.entries(attrs))e.setAttribute(k,v);if(content!==undefined)e.textContent=content;return e}
@@ -67,7 +66,7 @@ for(const b of document.querySelectorAll("[data-view]"))b.addEventListener("clic
 $("release").addEventListener("click",()=>{position=0;locked=false;renderMembrane()});
 renderMembrane();
 export function cupHeight(capacity){return Math.max(12,capacity*d.cupView.heightPerCup/4)}
-export function drawCup(root,{cx,top,height,scale=.5,p=0,flour=0,capacity=4,selected=false,id="cup",rotation=0,surface=true}){
+export function drawCup(root,{cx,top,height,scale=.5,p=0,flour=0,capacity=4,selected=false,id="cup",rotation=0,surface=true,contents=null}){
  const tilt=d.cupView.tilt,r=d.radius*scale,e=r*Math.cos(tilt),bottom=top+height,angle=d.cupView.orientation+rotation;
  const wall="#9cafa4",outline=selected?"#c29b60":wall;
  const defs=add(root,"defs",{}),g=add(defs,"linearGradient",{id:id+"-wall",x1:0,y1:0,x2:1,y2:0});
@@ -76,10 +75,14 @@ export function drawCup(root,{cx,top,height,scale=.5,p=0,flour=0,capacity=4,sele
  add(root,"path",{d:silhouette,fill:"url(#"+id+"-wall)",stroke:"none"});
  drawGate(root,{p,tilt,cx,cy:bottom,scale,id:id+"-gate",rotation:angle,compact:true});
  if(flour>0){
-  const fy=bottom-height*Math.min(1,flour/capacity),w=r-2;
-  add(root,"path",{d:"M"+(cx-w)+" "+fy+" V"+bottom+" A"+w+" "+e+" 0 0 0 "+(cx+w)+" "+bottom+" V"+fy+"Z",fill:"#dcd2b7",stroke:"none"});
-  if(surface)ell(root,cx,fy,w,e*.86,"#eee5cf","#d8cbb0",{"stroke-width":.5});
-  else add(root,"path",{d:"M"+(cx-w)+" "+fy+" A"+w+" "+e+" 0 0 1 "+(cx+w)+" "+fy+" V"+(fy+1)+" H"+(cx-w)+"Z",fill:"#dcd2b7"});
+  const w=r-2,layers=contents||[{amount:flour,color:"#dcd2b7",surface:"#eee5cf"}];
+  let filled=0;
+  for(let i=0;i<layers.length;i++){
+   const item=layers[i],lower=bottom-height*filled/capacity;
+   filled+=item.amount;const fy=bottom-height*Math.min(1,filled/capacity);
+   add(root,"path",{d:"M"+(cx-w)+" "+fy+" V"+lower+" A"+w+" "+e+" 0 0 0 "+(cx+w)+" "+lower+" V"+fy+"Z",fill:item.color,stroke:"none"});
+   if(i===layers.length-1&&surface)ell(root,cx,fy,w,e*.86,item.surface||item.color,"#d8cbb0",{"stroke-width":.5});
+  }
  }
  // Front wall highlights and actual rim, with no solid floor when the gate is open.
  line(root,"M"+(cx-r)+" "+top+" V"+bottom+" M"+(cx+r)+" "+top+" V"+bottom,outline,1.05);

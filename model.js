@@ -51,3 +51,5 @@ export function project([x,y,z],tilt,scale=1.25,cx=170,cy=144){return [cx+x*scal
 export function triangles(model,tilt,proj){
  return model.faces.map((face,i)=>{const a=model.pts[face[0]],b=model.pts[face[1]],c=model.pts[face[2]],u=b.map((v,j)=>v-a[j]),v=c.map((v,j)=>v-a[j]),n=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]],l=Math.hypot(...n)||1;const light=Math.abs((n[0]*-.35+n[1]*-.25+n[2]*.9)/l);return {i,points:face.map(j=>proj(model.pts[j]).join(",")).join(" "),shade:48+light*29,depth:face.reduce((s,j)=>s+model.pts[j][1]*Math.sin(tilt)-model.pts[j][2]*Math.cos(tilt),0)/3}}).sort((a,b)=>a.depth-b.depth)
 }
+
+export const terms=Object.freeze({cup:"cup",membrane:"membrane",ring:"thumb tab",anchor:"fixed anchor",attachment:"moving attachment",cord:"cord",track:"retaining track",connector:"stack lock",topLid:"top lid",baseLid:"base lid"});
