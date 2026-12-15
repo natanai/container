@@ -2,7 +2,9 @@
 // Original membrane motion study preserved from the approved conversation.
 export const design = Object.freeze({
   revision: "concept-01",
-  radius: 90, outerRadius: 111.2, trackRadius: 96.8, cordRadius: 97, tabRadius: 108,
+  radius: 90, outerRadius: 111.2, trackRadius: 96.8, cordRadius: 97, tabRadius: 107,
+  grip: Object.freeze({arcDegrees: 15, radialWidth: 6, ribs: 3}),
+  cupView: Object.freeze({tilt: 1.17, orientation: -48, heightPerCup: 44, seam: 8}),
   rimDepth: 9.6, sectors: 28, radialSteps: 5, iterations: 150,
   initialSweep: .13, gravityStep: .075, angledTilt: .79,
   defaultPosition: 84, initialView: "angled",

@@ -37,3 +37,11 @@ The walkthrough is a discrete ideal-volume model in quarter-cup units, not a pow
 ## Presentation language and stack study
 
 The public visual grammar follows pre-midi / pre-programmed: black canvas, monospace, thin square borders, bracketed text controls and restrained signal color. The AllNeeds physical-device approach informs object-centered interaction. The approved membrane mesh remains unchanged. The stack and walkthrough share one cup renderer with a shallow side projection. The proposed stack lock has an unwrapped slot view showing insertion followed by rotation, not a finalized mechanical profile. No geometry or dimensions are newly approved. The walkthrough models ideal flour conservation, not physical flow.
+
+## Visual revision and direct examples (2026-12-15)
+
+All dioramas use one cup/gate renderer and the same black, monospace presentation. The user wants a flush curved thumb grip, not a projecting lever. Its arc and width are illustration parameters in model.js, not CAD dimensions. The cup renderer rotates the grip, attachment, lugs and witness marks with the body. The connector view is now a projected circular entry/turn study rather than an unwrapped slot. It is still illustrative. The earlier open mesh hung down through adjacent cups because the solver does not model material storage. For the open endpoint only, show a schematic parked membrane in the retaining track; this is the desired appearance, not a solved retraction mechanism. The original deformable mesh algorithm is retained for intermediate positions.
+
+Four directly selectable examples (bottom detach, bottom release, middle isolation, empty top relocation) are separate from the custom build route but use the same state machine, cup renderer and conserved flour quantities. The builder shows seating then twist-to-lock; the empty-top relocation includes a lock step. Flow particles are illustrative, not a physics simulation. All connections and exact dimensions remain unvalidated.
+
+The empty-top example explicitly removes/replaces the top lid and transfers the base lid after closing the source and empty cup membranes. The step animation is illustrative and respects reduced-motion settings. The original mesh is not modified into a proven storage system.

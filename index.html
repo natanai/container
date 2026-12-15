@@ -4,8 +4,9 @@
 <div class="toolbar"><button id="labels" aria-pressed="false" aria-label="Toggle illustration labels" title="Labels"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7v.1"/></svg></button></div>
 <section aria-label="Interactive flour walkthrough">
 <div class="card walkthrough">
+<nav id="walk-scenarios" aria-label="Use cases"></nav>
 <div class="walk-head"><span id="walk-title">Build your flour bin</span><button id="walk-reset" title="Start over" aria-label="Start over">↺</button></div>
-<svg id="walk-scene" viewBox="0 0 340 385" role="img" aria-label="Interactive flour bin walkthrough"></svg>
+<svg id="walk-scene" viewBox="0 0 340 330" role="img" aria-label="Interactive flour bin walkthrough"></svg>
 <div id="walk-build"></div><div id="walk-actions" class="walk-actions"></div>
 <div class="walk-foot"><button id="walk-back" aria-label="Previous step">‹</button><output id="walk-progress"></output><span class="concept">Concept</span></div>
 </div></section>
@@ -17,5 +18,5 @@
 <div class="controls"><div class="control-title"><label for="position">Open / closed</label><output id="percent" for="position">84%</output></div><input id="position" aria-label="Membrane closure" type="range" min="0" max="100" step="1" value="84"><button class="release" id="release">Release</button></div>
 </div></section>
 <section aria-label="Stack and proposed interlock">
-<div class="card"><svg id="stack" viewBox="0 0 340 345" role="img" aria-label="Three stackable cups with identical retractable bottom gates"></svg><div class="controls"><div class="control-title"><label for="join">stack lock</label><output id="joinState" for="join"></output></div><input id="join" aria-label="Stack assembly" type="range" min="0" max="100" value="0"></div><svg id="connector" viewBox="0 0 300 150" role="img" aria-label="Proposed independent cup connector cross-section"></svg></div></section>
+<div class="card"><div class="walk-head">stack / twist-to-lock</div><svg id="stack" viewBox="0 0 340 365" role="img" aria-label="Three stackable cups with identical retractable bottom gates"></svg><div class="controls"><div class="control-title"><label for="join">stack lock</label><output id="joinState" for="join"></output></div><input id="join" aria-label="Stack assembly" type="range" min="0" max="100" value="0"></div><svg id="connector" viewBox="0 0 300 150" role="img" aria-label="Proposed independent cup connector cross-section"></svg></div></section>
 <noscript>Enable JavaScript to use the illustrations.</noscript></main><script type="module" src="./app.js"></script><script type="module" src="./walkthrough.js"></script></body></html>

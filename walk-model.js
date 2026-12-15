@@ -23,7 +23,7 @@ export function steps(s){
  ["removeBase","Remove base lid"],
  ["chooseDispense",""],];
  if(s.mode==="middle")return [["sealAbove","Close above"],["sealTarget","Close "+t+" membrane"],["liftUpper","Detach upper stack"],["liftTarget","Detach "+t],["chooseMiddle",""]];
- return [["detachEmpty","Detach empty "+t],["sealTarget","Close empty cup"],["sealSource","Close source membrane"],["moveBase","Move cup to bottom"],["openSource","Open above"],["sealSource","Close above"],["removeBase","Remove base lid"],["chooseDispense",""]];
+ return [["removeTop","Remove top lid"],["detachEmpty","Detach empty "+t],["replaceTop","Replace top lid"],["sealTarget","Close empty cup"],["sealSource","Close source membrane"],["transferBase","Move base lid to empty cup"],["moveBase","Move cup to bottom"],["lockBase","Twist to lock"],["openSource","Open above"],["sealSource","Close above"],["removeBase","Remove base lid"],["chooseDispense",""]];
 }
 export function act(state,action,value){
  const s=copy(state);
@@ -32,9 +32,10 @@ export function act(state,action,value){
  if(action==="add"&&[1,2,4,8,16].includes(value)&&s.cups.length<5)s.cups.push({id:s.nextId++,capacity:value,flour:0,closed:false});
  else if(action==="remove"&&s.cups.length>1)s.cups=s.cups.filter(c=>c.id!==value);
  else if(action==="up"||action==="down"){const i=s.cups.findIndex(c=>c.id===value),j=i+(action==="up"?-1:1);if(i>=0&&j>=0&&j<s.cups.length)[s.cups[i],s.cups[j]]=[s.cups[j],s.cups[i]]}
- else if(action==="stack"&&s.cups.length){s.groups=[{ids:s.cups.map(c=>c.id),base:true,top:false}];s.phase="choose";s.cap=sum(s,main(s).ids)}
+ else if(action==="stack"&&s.cups.length){s.groups=[{ids:s.cups.map(c=>c.id),base:true,top:false}];s.phase="lock";s.cap=sum(s,main(s).ids)}
  else return state;return s
  }
+ if(s.phase==="lock"&&action==="lock"){s.phase="choose";return s}
  if(s.phase==="choose"&&action==="choose"){
  const ch=choices(s).find(x=>x.id===value&&x.enabled);if(!ch)return state;
  s.target=ch.id;s.mode=ch.mode;const ids=main(s).ids,i=ids.indexOf(ch.id);s.above=ids[i-1]||null;s.source=ids[ids.length-1];s.phase="fill";return s
@@ -54,8 +55,11 @@ export function act(state,action,value){
  if(action==="liftTarget"){if(g.ids[0]!==t.id||!t.closed)throw Error("Unsafe detach");g.ids.shift();s.groups.push({ids:[t.id],base:false,top:false})}
  if(action==="keep")s.phase="done";
  if(action==="pour"){const targetGroup=s.groups.find(x=>x.ids.length===1&&x.ids[0]===t.id);t.closed=false;settle(s,targetGroup);s.phase="done"}
+ if(action==="removeTop")g.top=false;
+ if(action==="replaceTop")g.top=true;
  if(action==="detachEmpty"){if(t.flour!==0||g.ids[0]!==t.id)throw Error("Nonempty top");g.ids.shift();s.groups.push({ids:[t.id],base:false,top:false})}
  if(action==="sealSource")getCup(s,s.source).closed=true;
+ if(action==="transferBase"){const dest=s.groups.find(x=>x.ids.length===1&&x.ids[0]===t.id);if(!dest||!getCup(s,s.source).closed||!t.closed)throw Error("Unsafe lid transfer");g.base=false;dest.base=true}
  if(action==="moveBase"){const i=s.groups.findIndex(x=>x.ids.length===1&&x.ids[0]===t.id);if(i<1||!getCup(s,s.source).closed||!t.closed)throw Error("Unsafe base move");g.ids.push(t.id);s.groups.splice(i,1);g.base=true}
  if(action==="openSource"){getCup(s,s.source).closed=false;settle(s,g)}
  if(action==="detach"){if(g.ids[g.ids.length-1]!==t.id||!t.closed)throw Error("Unsafe detach");g.ids.pop();s.groups.push({ids:[t.id],base:false,top:false});if(!g.ids.length)s.groups.shift();s.phase="done"}
