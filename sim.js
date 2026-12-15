@@ -58,39 +58,54 @@ function hit(root,attrs,fn,description){
 }
 // Status and actuator are the same visible control; draw last so adjacent cups cannot hide it.
 function gateControl(root,{id,cx,cy,cell,sc,pos,groupId,index,hasLower}){
- const closed=pos===100,open=pos===0,w=62,h=25;
- const x=cx+cell/2-w-4,y=cy-h/2;
- const color=closed?"#e1e9dd":open?"#bbdfc4":"#eed2a0";
- const bg=closed?"#344b3a":"#0b1710";
+ const closed=pos===100,open=pos===0,w=cell<200?49:64,h=38;
+ const x=cx+design.outerRadius*sc+4,y=cy-h/2;
+ const color=closed?"#dceadd":open?"#a9cdb3":"#e5c592";
+ const bg=closed?"#24352a":"#0b100d";
  const name=closed?"closed":open?"open":"moving";
- svg(root,"path",{d:"M"+(cx+design.outerRadius*sc*.49)+" "+cy+" H"+x,stroke:color,"stroke-width":1.2,"pointer-events":"none"});
- const b=hit(root,{x,y,width:w,height:h,rx:6,"data-cup":id,"data-gate":id},()=>membrane(id),(closed?"Open":"Close")+" "+volume(cupOf(s,id).capacity)+" cup membrane");
- b.setAttribute("fill",bg);b.setAttribute("stroke",color);b.setAttribute("stroke-width","1.2");b.setAttribute("aria-pressed",String(closed));b.setAttribute("class","lab-hit gate-control");
- svg(root,"circle",{cx:x+10,cy:cy,r:4.1,fill:closed?color:"none",stroke:color,"stroke-width":1.35,"pointer-events":"none"});
- label(root,x+36,cy+3.6,name,{"font-size":10.3,"font-weight":650,fill:color,"pointer-events":"none"});
+ const hitWidth=w;
+ const b=hit(root,{x,y,width:hitWidth,height:h,rx:5,"data-cup":id,"data-gate":id},()=>membrane(id),(closed?"Open":"Close")+" "+volume(cupOf(s,id).capacity)+" cup membrane");
+ b.setAttribute("fill",bg);b.setAttribute("stroke","#617768");b.setAttribute("stroke-width",".8");b.setAttribute("aria-pressed",String(closed));b.setAttribute("class","lab-hit gate-control");
+ svg(root,"circle",{cx:x+8,cy:cy,r:3.4,fill:closed?color:"none",stroke:color,"stroke-width":1.2,"pointer-events":"none"});
+ label(root,x+(w+7)/2,cy+3.4,name,{"font-size":cell<200?9.1:10.5,"font-weight":550,fill:color,"pointer-events":"none"});
  if(hasLower){
-  const xx=cx-cell/2+4,ww=49;
-  const detach=hit(root,{x:xx,y,width:ww,height:h,rx:6,"data-detach":groupId,"data-index":index},()=>{if(!suppressCupClick)mutate(()=>split(s,groupId,index))},"Detach cups at this seam");
-  detach.setAttribute("fill","#131a15");detach.setAttribute("stroke","#829b89");detach.setAttribute("class","lab-hit seam-control");
-  label(root,xx+ww/2,cy+3.5,"detach",{"font-size":10,fill:"#c1d2c5","pointer-events":"none"});
+  const xx=Math.max(2,cx-design.outerRadius*sc-27),ww=25;
+  const detach=hit(root,{x:xx,y,width:ww,height:h,rx:4,"data-detach":groupId,"data-index":index},()=>{if(!suppressCupClick)mutate(()=>split(s,groupId,index))},"Detach cups at this seam");
+  detach.setAttribute("fill","#0b100d");detach.setAttribute("stroke","#617768");detach.setAttribute("class","lab-hit seam-control");
+  svg(root,"path",{d:"M"+(xx+11.5)+" "+(cy-4)+" v-7 m-4 4 l4 -4 4 4 M"+(xx+11.5)+" "+(cy+4)+" v7 m-4 -4 l4 4 4 -4",stroke:"#bed3c3",fill:"none","stroke-width":1.25,"stroke-linecap":"round","stroke-linejoin":"round","pointer-events":"none"});
  }
+}
+function accessoryAction(groupId,kind){
+ const g=s.groups.find(g=>g.id===groupId);if(!g)return false;
+ return mutate(()=>{
+  if(!g.ids.includes(s.selected))s.selected=g.ids.at(-1);
+  if(kind==="top"){g.top=!g.top;if(g.top&&s.pouring?.group===g.id)s.pouring=null}
+  else if(kind==="base")g.base=!g.base;
+  else if(kind==="bowl")s.bowlGroup=s.bowlGroup===g.id?null:g.id;
+ });
+}
+function sceneAccessory(root,g,kind,x,y,w,h){
+ if(demo)return;
+ hit(root,{x:x-w/2,y:y-h/2,width:w,height:h,rx:4,"data-accessory":kind,"data-group":g.id},()=>{if(!suppressCupClick)accessoryAction(g.id,kind)},"Remove "+(kind==="bowl"?"bowl":kind+" lid"));
 }
 function scene(){
  const root=$("lab-scene");root.replaceChildren();sceneLayout=[];const n=s.groups.length;
  if(!n){root.setAttribute("viewBox","0 0 360 250");label(root,180,125,"+");return}
  // A bench with independent stacks. Keep equal diameters/heights at any given zoom.
- const cols=Math.min(n,2),cell=360/cols,sc=n===1?.93:.60;
- const seam=design.cupView.seam*sc,hr=c=>Math.max(28,cupHeight(c.capacity/250)*sc);
+ const cols=Math.min(n,2),cell=360/cols,sc=n===1?.82:.43;
+ const seam=design.cupView.seam*sc,hr=c=>Math.max(36,cupHeight(c.capacity/250)*sc);
  const gh=g=>g.ids.reduce((v,id)=>v+hr(cupOf(s,id)),0)+Math.max(0,g.ids.length-1)*seam;
  const layout=new Map(),controls=[];let rowY=0;
  for(let start=0;start<n;start+=cols){
-  const row=s.groups.slice(start,start+cols),rowH=Math.max(...row.map(gh)),baseline=rowY+Math.max(72,48+rowH);
+  const row=s.groups.slice(start,start+cols),rowH=Math.max(...row.map(gh)),baseline=rowY+Math.max(70,58+rowH);
+  let rowBottom=baseline+30;
   for(let j=0;j<row.length;j++){
-   const g=row[j],cx=cell*(j+.5),top0=baseline-gh(g);let top=top0;
+   const g=row[j],offset=(360-cell*row.length)/2,cx=offset+cell*(j+.5)-18,top0=baseline-gh(g);let top=top0;
    sceneLayout.push({id:g.id,cx,top:top0,bottom:baseline,sc,cell});
    const selectedGroup=group()?.id===g.id;
    
-   if(joining&&g.id!==joining.id)svg(root,"rect",{x:cx-cell/2+4,y:rowY+4,width:cell-8,height:baseline-rowY+60,rx:9,class:"lab-join-target"});
+   if(joining&&g.id!==joining.id)svg(root,"rect",{x:offset+cell*j+3,y:rowY+4,width:cell-6,height:baseline-rowY+24,rx:6,class:"lab-join-target"});
+   if(g.base)drawLid(root,{cx,cy:baseline+design.rimDepth*sc*Math.sin(design.cupView.tilt)+7,scale:sc});
    for(let i=0;i<g.ids.length;i++){
     const id=g.ids[i],c=cupOf(s,id),h=hr(c),prev=i?cupOf(s,g.ids[i-1]):null;
     layout.set(id,{cx,top,bottom:top+h,sc,group:g.id});
@@ -100,31 +115,43 @@ function scene(){
     const opening=assembly?Math.max(0,Math.min(1,(progress-.66)/.34)):0;
     const pos=gateMotion?.id===id?gateMotion.pos:assembly?.gate===id&&assembly.wasClosed?Math.round((100*(1-opening))/10)*10:(c.closed?100:0);
     const y=top-(moving?26*(1-seating):0);
-    drawCup(root,{cx,top:y,height:h,scale:sc,p:pos,flour:amount(c)/250,capacity:c.capacity/250,contents:c.layers.map(l=>({amount:l.amount/250,...ingredients[l.kind]})),selected:s.selected===id,id:"lab-"+id,rotation:c.rotation+(moving?design.stack.illustrativeRotation*turning:0),surface:!prev||prev.closed||!amount(prev)});
+    drawCup(root,{cx,top:y,height:h,scale:sc,p:pos,flour:amount(c)/250,capacity:c.capacity/250,contents:c.layers.map(l=>({amount:l.amount/250,...ingredients[l.kind]})),selected:s.selected===id&&s.groups.length>1,id:"lab-"+id,rotation:c.rotation+(moving?design.stack.illustrativeRotation*turning:0),surface:!prev||prev.closed||!amount(prev)});
     // Canonical renderer works in quarter-cup visual units, while quantities remain thousandths.
-    if(pos===100)svg(root,"path",{d:"M"+(cx-design.radius*sc*.82)+" "+(y+h)+" H"+(cx+design.radius*sc*.82),stroke:"#b5d9bd","stroke-width":3,"pointer-events":"none"});
     if(assembly?.gate===id&&progress>=.26&&progress<.66){const rr=design.outerRadius*sc+8,ey=rr*.24;svg(root,"path",{d:"M"+(cx-rr)+" "+(y+h)+" A"+rr+" "+ey+" 0 0 0 "+(cx+rr*.82)+" "+(y+h+ey*.6)+" l-8 1 m8 -1 l-3 7",stroke:"#b4d6bd","stroke-width":1.8,fill:"none","pointer-events":"none"})}
     // Minimum tap target; actual gate has its own compact hit region.
     hit(root,{x:cx-design.radius*sc,y:top,width:design.radius*sc*2,height:Math.max(5,h-5),"data-cup":id,"data-body":id},()=>select(id),volume(c.capacity)+" cup, "+volume(amount(c))+" filled");
     controls.push({id,cx,cy:y+h,cell,sc,pos,groupId:g.id,index:i+1,hasLower:i<g.ids.length-1});
     top+=h+seam;
    }
-   if(g.top)drawLid(root,{cx,cy:top0-3,scale:sc});
-   if(g.base)drawLid(root,{cx,cy:baseline+design.rimDepth*sc*Math.sin(design.cupView.tilt)+3,scale:sc});
-   if(s.bowlGroup===g.id)bowlArt(root,cx,baseline+28,Math.min(sc,1),sum(s.bowl),s.bowl);
+   const rimRadius=design.outerRadius*sc,ellipseDepth=rimRadius*Math.cos(design.cupView.tilt),rimDepth=design.rimDepth*sc*Math.sin(design.cupView.tilt);
+   if(g.top){const y=top0-4;drawLid(root,{cx,cy:y,scale:sc});sceneAccessory(root,g,"top",cx,y-ellipseDepth*.5,rimRadius*1.8,Math.max(18,ellipseDepth))}
+   // Reserve physical space for the front of the ring, the base lid and the bowl. None shares the cup's status label.
+   let bottomY=baseline+ellipseDepth+rimDepth;
+   if(g.base){const y=baseline+rimDepth+7;sceneAccessory(root,g,"base",cx,y+ellipseDepth*.6,rimRadius*1.8,Math.max(17,ellipseDepth*.8));bottomY=Math.max(bottomY,y+ellipseDepth+4)}
+   let drainY=bottomY+14;
+   if(s.bowlGroup===g.id){
+    const bowlScale=sc*1.45,y=bottomY+19;
+    bowlArt(root,cx,y,bowlScale,sum(s.bowl),s.bowl);
+    sceneAccessory(root,g,"bowl",cx,y+7,bowlScale*98,bowlScale*31);
+    drainY=y;bottomY=y+13*bowlScale*2.7;
+   }
+   const last=layout.get(g.ids.at(-1));if(last)last.drainY=drainY;
    const fill=g.ids.reduce((v,id)=>v+amount(cupOf(s,id)),0),cap=g.ids.reduce((v,id)=>v+cupOf(s,id).capacity,0);
-   label(root,cx,baseline+60,volume(fill)+" / "+volume(cap)+" cup",{"font-size":10,fill:selectedGroup?"#d3e3d6":"#9eafa2"});
+   const captionY=bottomY+16;
+   label(root,cx,captionY,volume(fill)+" / "+volume(cap)+" cup",{"font-size":11,fill:selectedGroup?"#e7eee6":"#a7b2aa","font-weight":selectedGroup?600:400});
+   if(selectedGroup&&s.groups.length>1)svg(root,"path",{d:"M"+(cx-12)+" "+(captionY+5)+" h24",stroke:"#c9b477","stroke-width":1.4,"pointer-events":"none"});
+   rowBottom=Math.max(rowBottom,captionY+12);
    if(s.pouring?.group===g.id){bagArt(root,s.pouring.kind,cx+Math.min(cell*.26,45),top0-30,.72,-42);hit(root,{x:cx+Math.min(cell*.26,45)-20,y:top0-48,width:40,height:40},()=>{if(!demo){s.pouring=null;render()}},"Stop pouring")}
   }
-  rowY=baseline+72;
+  rowY=rowBottom+8;
  }
- root.setAttribute("viewBox","0 0 360 "+Math.max(200,rowY));
+ root.setAttribute("viewBox","0 0 360 "+Math.max(190,rowY));
  for(const control of controls)gateControl(root,control);
  if(drag?.target)drawSnapGuide(root,drag.target);
  for(const f of s.flows){
   const to=layout.get(f.to),from=layout.get(f.from);
   const p=to||from;if(!p)continue;
-  const y1=from?from.bottom:to.top-29,y2=to?to.top+Math.min(8,(to.bottom-to.top)*.3):from.bottom+25;
+  const y1=from?from.bottom:to.top-29,y2=to?to.top+Math.min(8,(to.bottom-to.top)*.3):(from.drainY||from.bottom+25);
   const count=Math.min(10,Math.max(3,Math.ceil(f.amount/20))),material=ingredients[f.kind];
   for(let i=0;i<count;i++){
    const q=((i*17+frame*29)%100)/100;
@@ -172,22 +199,22 @@ function attachBagGesture(b,kind){
   d.ghost.remove();suppressBagClick=true;
   // A pointer-generated click follows pointerup; suppress it without swallowing future taps.
   setTimeout(()=>{suppressBagClick=false},350);
-  if(e.type==="pointercancel")return;
+  if(e.type!=="pointerup")return;
   const target=document.elementFromPoint(e.clientX,e.clientY)?.closest("[data-cup]");
   if(!target){say("Drop the bag on a cup.");return}
   const id=Number(target.getAttribute("data-cup")),g=groupOf(s,id);
   if(g?.top){say("Remove the top lid to pour.");return}
   if(g){s.selected=g.ids[0];startPour(g,kind)}
  };
- b.addEventListener("pointerup",finish);b.addEventListener("pointercancel",finish);
+ b.addEventListener("pointerup",finish);b.addEventListener("pointercancel",finish);b.addEventListener("lostpointercapture",finish);
 }
 function renderBags(){
  const el=$("lab-bags");el.replaceChildren();
  for(const [kind,material] of Object.entries(ingredients)){
   const b=button(el,"",()=>{if(suppressBagClick||assembly)return;tapBag(kind)},{disabled:!!demo||!!assembly||!!gateMotion,pressed:s.pouring?.kind===kind,aria:s.pouring?.kind===kind?"Stop pouring "+kind:"Pour "+kind});b.className="lab-bag";attachBagGesture(b,kind);
   const icon=svg(b,"svg",{viewBox:"-23 -24 46 50","aria-hidden":"true"});bagArt(icon,kind);
-  const name=document.createElement("span");name.textContent=material.name;b.append(name);
-  const value=document.createElement("small");value.id="bag-"+kind;value.textContent=s.pouring?.kind===kind?"■ Stop":s.bags[kind]?"▷ Pour":"↻ Refill";b.append(value);
+  const name=document.createElement("span");name.className="sr-only";name.textContent=material.name;b.append(name);
+  const value=document.createElement("small");value.id="bag-"+kind;value.textContent=s.pouring?.kind===kind?"Stop":s.bags[kind]?"Pour flour":"Refill";b.append(value);
  }
 }
 // Pointer gestures are bound to stable elements, not the redrawable SVG children.
@@ -265,7 +292,7 @@ function startDrag(e,opts,host){
  host.setPointerCapture?.(e.pointerId);
 }
 function moveDrag(e){
- const d=drag;if(!d||d.pointer!==e.pointerId||d.gateTap||d.detachTap)return;
+ const d=drag;if(!d||d.pointer!==e.pointerId||d.gateTap||d.detachTap||d.accessoryTap)return;
  if(!d.ghost&&Math.hypot(e.clientX-d.x,e.clientY-d.y)<7)return;
  if(!d.ghost){d.ghost=ghostFor(d);joining=null}
  d.ghost.style.left=e.clientX+"px";d.ghost.style.top=e.clientY+"px";
@@ -280,8 +307,8 @@ function endDrag(e){
    suppressCupClick=true;setTimeout(()=>{suppressCupClick=false},350);tapSize(d.capacity);return
   }
   if(e.type==="pointerup"&&d.host===$("lab-scene")&&Math.hypot(e.clientX-d.x,e.clientY-d.y)<12){
-   if(d.gateTap)membrane(d.gateTap);else if(d.detachTap)mutate(()=>split(s,d.detachTap.group,d.detachTap.index));else if(d.tapId)select(d.tapId);
-   suppressCupClick=true;setTimeout(()=>{suppressCupClick=false},0)
+   if(d.gateTap)membrane(d.gateTap);else if(d.accessoryTap)accessoryAction(d.accessoryTap.group,d.accessoryTap.kind);else if(d.detachTap)mutate(()=>split(s,d.detachTap.group,d.detachTap.index));else if(d.tapId)select(d.tapId);
+   suppressCupClick=true;setTimeout(()=>{suppressCupClick=false},200)
   }
   return
  }
@@ -329,6 +356,8 @@ function renderShelf(){
 $("lab-parts").addEventListener("click",()=>{if(assembly||gateMotion||demo)return;palette=!palette;renderShelf()});
 const stage=$("lab-scene");
 stage.addEventListener("pointerdown",e=>{
+ const accessory=e.target.closest?.("[data-accessory]");
+ if(accessory){startDrag(e,{accessoryTap:{group:Number(accessory.getAttribute("data-group")),kind:accessory.getAttribute("data-accessory")}},stage);return}
  const seam=e.target.closest?.("[data-detach]");
  if(seam){startDrag(e,{detachTap:{group:Number(seam.getAttribute("data-detach")),index:Number(seam.getAttribute("data-index"))}},stage);return}
  const gate=e.target.closest?.("[data-gate]");
@@ -341,7 +370,7 @@ function context(){
  const el=$("lab-context");el.replaceChildren();$("lab-tools").hidden=true;const c=selected(),g=group();if(!c||!g)return;
  if(assembly||gateMotion||demo)return;
  if(joining){$("lab-tools").hidden=false;button(el,"cancel stack",()=>{joining=null;say("");render()});return}
- if(s.groups.length>1){button(el,"Stack above…",()=>beginJoin("above"));button(el,"Stack below…",()=>beginJoin("below"))}
+ if(s.groups.length>1){button(el,"↑ Stack above",()=>beginJoin("above"));button(el,"↓ Stack below",()=>beginJoin("below"))}
  if(g.ids.length===1&&!amount(c)&&!g.top&&!g.base&&s.cups.length>1)button(el,"Remove cup",()=>mutate(()=>removeCup(s,c.id)));
  $("lab-tools").hidden=!el.children.length;
 
@@ -357,7 +386,7 @@ function renderAccessories(){
   const b=button(el,"",()=>mutate(item.act),{pressed:item.on,disabled:!!demo||!!assembly||!!gateMotion,aria:(item.on?"Remove ":"Place ")+item.name});
   const icon=svg(b,"svg",{viewBox:"0 0 68 37","aria-hidden":"true"});item.draw(icon);
   const text=document.createElement("span");text.textContent=item.name;b.append(text);
-  const mark=document.createElement("span");mark.className="accessory-mark";mark.textContent=item.on?"−":"+";b.append(mark)
+  const mark=document.createElement("span");mark.className="accessory-mark";mark.textContent=item.on?"✓":"";b.append(mark)
  }
 }
 function readout(){
@@ -365,9 +394,9 @@ function readout(){
  $("lab-selection").textContent=c?volume(c.capacity)+" cup · membrane "+(c.closed?"closed":"open"):"No cup selected";
  $("lab-volume").textContent=c?volume(amount(c))+" cup inside":"";
  $("lab-contained").textContent="in cups "+volume(sum(totals(s)));
- $("lab-caught").textContent="bowl "+volume(sum(s.bowl));
- $("lab-spill").textContent="spill "+volume(sum(s.spill));
- for(const k of Object.keys(ingredients)){const b=$("bag-"+k);if(b){b.textContent=s.pouring?.kind===k?"■ Stop":s.bags[k]?"▷ Pour":"↻ Refill";const parent=b.parentElement;parent?.setAttribute("aria-pressed",String(s.pouring?.kind===k));parent?.setAttribute("aria-label",s.pouring?.kind===k?"Stop pouring "+k:"Pour "+k)}}
+ $("lab-caught").textContent="bowl "+volume(sum(s.bowl));$("lab-caught").hidden=!sum(s.bowl)&&s.bowlGroup===null;
+ $("lab-spill").textContent="spill "+volume(sum(s.spill));$("lab-spill").hidden=!sum(s.spill);
+ for(const k of Object.keys(ingredients)){const b=$("bag-"+k);if(b){b.textContent=s.pouring?.kind===k?"Stop":s.bags[k]?"Pour flour":"Refill";const parent=b.parentElement;parent?.setAttribute("aria-pressed",String(s.pouring?.kind===k));parent?.setAttribute("aria-label",s.pouring?.kind===k?"Stop pouring "+k:"Pour "+k)}}
  $("lab-undo").disabled=!!demo||!!assembly||!!gateMotion||!history.length;$("lab-reset").disabled=!!demo||!!assembly||!!gateMotion;
  $("lab-demo").disabled=!!demo||!!assembly||!!gateMotion||!!drag||!!bagDrag;
  $("lab-parts").disabled=!!demo||!!assembly||!!gateMotion||s.cups.length>=MAX_CUPS;
@@ -409,7 +438,7 @@ const demoSteps=[
 function demoBusy(){return !!(assembly||gateMotion||demo?.waiting)}
 function syncDemo(){
  const active=!!demo,busy=demoBusy();
- $("demo-caption").hidden=!active;$("demo-nav").hidden=!active;
+ $("demo-caption").hidden=!active;$("demo-nav").hidden=!active;$("lab-dock").hidden=active;
  if(!active)return;
  const done=demo.step===demoSteps.length-1&&!busy;
  $("demo-step").textContent=done?"¼ cup measured":demoSteps[demo.step].label;
