@@ -68,3 +68,21 @@ input[type=range]{accent-color:#b7d6bf}
 .lab-top-actions button:not(:disabled){border:1px solid #3e5044;background:#141d17}
 
 .live-grip{cursor:pointer;touch-action:manipulation}.live-grip:hover{filter:brightness(1.5)}.lab-stage .seam-control:focus-visible,.lab-stage .gate-control:focus-visible{stroke:#fff;stroke-width:2}
+
+/* The guided demonstration is optional, within the same workbench. */
+.lab-top-actions .demo-play{width:44px;height:44px;min-height:44px;background:#263b2d;border-color:#82a88c}
+.demo-play svg{width:23px;height:23px;margin:auto;fill:#d9f1df;stroke:none}
+.demo-caption{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:8px 4px;color:#e2eee3;font-size:14px;font-weight:600}
+#demo-count{font-size:12px;color:#a8b9ab;font-variant-numeric:tabular-nums}
+.demo-nav{display:flex;gap:6px;align-items:center;padding:7px 0}
+.demo-nav button{border:1px solid #4c6553;background:#19271d;padding:6px 12px;min-width:44px}
+.demo-nav #demo-next{flex:1;background:#b5d6bf;color:#102117;font-weight:650}
+.demo-nav #demo-prev,.demo-nav #demo-exit{font-size:22px;padding:0}
+.lab-accessories{display:flex;justify-content:center;gap:6px;padding:5px 0}
+.lab-accessories button{position:relative;display:grid;justify-items:center;align-content:center;gap:1px;min-width:0;flex:1;max-width:108px;background:#141c16;border:1px solid #435448;padding:3px 6px;font-size:11px}
+.lab-accessories svg{width:54px;height:32px}
+.accessory-mark{position:absolute;right:6px;top:3px;color:#b9d9c0;font-size:15px}
+.lab-accessories button[aria-pressed=true]{border-color:#b5cfbc}
+.lab-tools>summary{font-size:12px;min-height:38px}
+
+.demo-nav #demo-next:disabled{opacity:.8;background:#23362a;color:#d2e5d5}.demo-nav #demo-explore{font-size:12px}.demo-nav #demo-next{min-width:0}

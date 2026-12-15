@@ -14,15 +14,16 @@
 <div class="card"><div class="walk-head">stack / twist-to-lock</div><svg id="stack" viewBox="0 0 340 365" role="img" aria-label="Three stackable cups with identical retractable bottom gates"></svg><div class="controls"><div class="control-title"><label for="join">stack lock</label><output id="joinState" for="join"></output></div><input id="join" aria-label="Stack assembly" type="range" min="0" max="100" value="0"><div class="state-actions"><button id="separate-stack" class="state-action" aria-pressed="true">Separate</button><button id="lock-stack" class="state-action" aria-pressed="false">Stack &amp; lock</button></div></div><svg id="connector" viewBox="0 0 300 150" role="img" aria-label="Proposed independent cup connector cross-section"></svg></div></section>
 <section class="sandbox-section" aria-label="Interactive ingredient laboratory">
 <div class="card lab">
-<div class="lab-top"><div class="lab-top-actions"><button id="lab-undo" aria-label="Undo last operation" title="Undo">↶</button><button id="lab-reset" aria-label="Reset simulation" title="Reset">↻</button></div></div>
+<div class="lab-top"><div class="lab-top-actions"><button id="lab-undo" aria-label="Undo last operation" title="Undo">↶</button><button id="lab-reset" aria-label="Reset simulation" title="Reset">↻</button><button id="lab-demo" class="demo-play" aria-label="Play demonstration" title="Play demonstration"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l12 7-12 7z"/></svg></button></div></div>
 <div class="lab-supplies" id="lab-bags" aria-label="Flour"></div>
 <div class="lab-build"><button id="lab-parts" class="lab-parts" aria-label="Add cup" aria-expanded="false" aria-controls="lab-shelf"><span id="lab-parts-symbol" aria-hidden="true">+</span><span>Add cup</span><svg class="parts-chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg></button></div>
 <div class="lab-shelf" id="lab-shelf" aria-label="Cup sizes" hidden></div>
+<div id="demo-caption" class="demo-caption" hidden><span id="demo-step"></span><span id="demo-count"></span></div>
 <div class="lab-stage" id="lab-stage"><svg id="lab-scene" viewBox="0 0 360 340" role="img" aria-label="Interactive cups and stacks"></svg></div>
+<div id="demo-nav" class="demo-nav" hidden><button id="demo-prev" aria-label="Previous demonstration step">‹</button><button id="demo-next" aria-label="Next demonstration step">Next <span aria-hidden="true">›</span></button><button id="demo-explore" aria-label="Continue exploring demonstration">Explore</button><button id="demo-exit" aria-label="Exit demonstration and restore sandbox">×</button></div>
 <div class="lab-readout" aria-live="polite"><span id="lab-selection"></span><span id="lab-volume"></span></div>
-<button id="lab-stop" class="lab-stop" aria-label="Stop pouring" hidden><span aria-hidden="true">■</span> Stop</button>
-<details class="lab-tools"><summary aria-label="Cup accessories and actions" title="Cup accessories and actions">More <span aria-hidden="true">⌄</span></summary><div id="lab-context" class="lab-context"></div>
-<div class="lab-pour"><button id="lab-pour" class="lab-primary">pour</button><button id="lab-bowl" title="Place bowl below selected stack">bowl</button></div></details>
+<div class="lab-accessories" id="lab-accessories" aria-label="Accessories"></div>
+<details class="lab-tools" id="lab-tools"><summary aria-label="Other cup actions">Other actions <span aria-hidden="true">⌄</span></summary><div id="lab-context" class="lab-context"></div></details>
 <div class="lab-meter"><span id="lab-contained"></span><span id="lab-caught"></span><span id="lab-spill"></span></div>
 <div id="lab-message" role="status" class="lab-message"></div>
 <details class="lab-info"><summary>model assumptions</summary>Ideal volumes, gravity-directed transfer and perfect membrane seals. Flour flow is illustrative, not measured. No packing, friction, bridging or leakage model.</details>
