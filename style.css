@@ -11,3 +11,22 @@ main{max-width:1120px;gap:12px}.card{padding:12px 14px}.walkthrough{max-width:no
 .lab-stage svg{min-height:235px}.lab-stage .lab-hit{touch-action:manipulation}.lab-meter span{white-space:nowrap}
 
 .lab-bag{touch-action:none;cursor:grab}.lab-bag:active{cursor:grabbing}.lab-bag-ghost{position:fixed;width:72px;height:76px;transform:translate(-50%,-60%);pointer-events:none;z-index:1000;filter:drop-shadow(0 5px 9px #0008)}.lab-bag-ghost svg{width:100%;height:100%}
+
+/* One object to begin with; a compact parts tray opens on demand. */
+.lab{position:relative}
+.lab-parts{display:flex;align-items:center;justify-content:center;gap:3px;width:62px;border:1px solid #3b5041!important;background:#17251b!important;font-size:23px}
+.lab-parts svg{width:29px;height:29px;fill:none;stroke:#b9d1be;stroke-width:1.4}
+.lab-shelf{padding:5px 0 10px;gap:4px}
+.lab-size{display:flex;flex-direction:column;align-items:center;gap:0;touch-action:none;cursor:grab}
+.lab-size svg{width:100%;max-width:72px;height:72px}
+.lab-size span{font-size:13px;color:#e6efe7}
+.lab-cup-ghost{position:fixed;z-index:1001;pointer-events:none;transform:translate(-50%,-90%);filter:drop-shadow(0 8px 12px #0009);opacity:.94}
+.lab-cup-ghost svg{width:100%;height:auto}
+.lab-stage .lab-hit[data-body]{touch-action:none;cursor:grab}
+.lab-stage .lab-hit[data-body]:active{cursor:grabbing}
+.lab-tools{margin:0;border-top:1px solid #303832}
+.lab-tools>summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:center;width:44px;height:36px;margin-left:auto;color:#b5c9ba;font-size:23px;letter-spacing:2px}
+.lab-tools>summary::-webkit-details-marker{display:none}
+.lab-stop{display:block;margin:0 auto 6px;background:#d6b786!important;color:#1b211a!important;width:46px;min-height:42px!important}
+.lab-info{margin-top:3px}
+.lab-message:empty{display:none}

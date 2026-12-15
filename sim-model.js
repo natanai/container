@@ -12,13 +12,13 @@ export const cupOf=(s,id)=>s.cups.find(c=>c.id===id);
 export const inventory=()=>({flour:0,sugar:0,rice:0});
 export function fresh(){
  const s={cups:[],groups:[],nextId:1,nextGroup:1,selected:null,ingredient:"flour",bags:{flour:8000,sugar:8000,rice:8000},added:inventory(),bowl:inventory(),spill:inventory(),bowlGroup:null,pouring:null,flows:[]};
- for(const cap of [2000,500,250])addCup(s,cap);
+ addCup(s,1000);
  s.selected=s.cups[0].id;return s;
 }
 export function addCup(s,capacity){
  if(!CAPACITIES.includes(capacity)||s.cups.length>=MAX_CUPS)return false;
  const id=s.nextId++,g={id:s.nextGroup++,ids:[id],base:false,top:false};
- s.cups.push({id,capacity,closed:false,layers:[],rotation:0});s.groups.push(g);s.selected=id;return true
+ s.cups.push({id,capacity,closed:true,layers:[],rotation:0});s.groups.push(g);s.selected=id;return true
 }
 export function push(c,l){
  if(!l.amount)return;
@@ -93,3 +93,17 @@ export function valid(s){
  return ids.length===s.cups.length&&new Set(ids).size===ids.length&&s.cups.every(c=>ids.includes(c.id)&&amount(c)<=c.capacity&&c.layers.every(l=>l.amount>0&&Number.isInteger(l.amount)))&&Object.keys(ingredients).every(k=>t[k]+s.bowl[k]+s.spill[k]===s.added[k]&&s.bags[k]>=0)
 }
 export function volume(n){const whole=Math.floor(n/UNIT),fraction=n%UNIT;const f={0:"",250:"¼",500:"½",750:"¾"}[fraction];return f!==undefined?(whole?whole+(f?" ":""):"")+f||"0":(n/UNIT).toFixed(2).replace(/0$/,"").replace(/\.$/,"")}
+
+// Assembly is a visual convenience in the sandbox, not an engineered automatic linkage.
+// Only the membrane that forms the new junction is released after the lock motion.
+export function assemble(s,upperId,lowerId){
+ const upper=s.groups.find(g=>g.id===upperId),lower=s.groups.find(g=>g.id===lowerId);
+ if(!canJoin(s,upper,lower))return null;
+ const moving=upper.ids.slice(),gate=moving.at(-1),wasClosed=cupOf(s,gate).closed;
+ if(!join(s,upperId,lowerId))return null;
+ return {moving,gate,wasClosed};
+}
+export function finishAssembly(s,assembly,rotation){
+ for(const id of assembly.moving)cupOf(s,id).rotation+=rotation;
+ cupOf(s,assembly.gate).closed=false;
+}
