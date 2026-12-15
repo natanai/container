@@ -21,3 +21,7 @@ The user selected the previous interactive membrane illustration (angled cutaway
 ## Source-of-truth rule
 
 Read this record before changing the design. `model.js` is the single source for illustration geometry and the membrane algorithm. All views reuse it. New cuts or stack studies must use the same gate renderer and model; separate demonstrators may be added only as explicitly labeled experiments. Update this record when the user approves a design change. Do not treat a new rendering or illustrative parameter as evidence of physical performance. Record measurements only after real tests.
+
+## Public presentation
+
+The shareable site is a nearly wordless set of interactive dioramas. Labels are optional, hidden by default; essential interaction controls remain visible. Keep technical caveats and design decisions in this record rather than duplicating explanatory prose on the website. This is a presentation change only: the approved membrane mesh and proposed connector are unchanged.

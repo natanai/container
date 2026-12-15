@@ -35,9 +35,9 @@ function drawGate(root,{p=84,tilt=d.angledTilt,cx=170,cy=144,scale=1.25,annotati
  label(root,170,318,locked?"Locked closed":p===0?"Membrane gathered at the anchor":p===100?"Membrane fully extended":"Membrane progressively unfolding",{"font-size":12,"text-anchor":"middle"});
  }
 }
-let position=d.defaultPosition,view=d.initialView,locked=false;
-function renderMembrane(){const svg=$("gate");svg.replaceChildren();drawGate(svg,{p:position,tilt:view==="top"?0:d.angledTilt,annotations:true,locked,id:"main-rim"});
- $("percent").textContent=position+"% closed";$("position").value=position;$("position").disabled=locked;$("release").disabled=position===0;
+let position=d.defaultPosition,view=d.initialView,locked=false,showLabels=false;
+function renderMembrane(){const svg=$("gate");svg.replaceChildren();drawGate(svg,{p:position,tilt:view==="top"?0:d.angledTilt,annotations:showLabels,locked,id:"main-rim"});
+ $("percent").textContent=position+"%";$("position").setAttribute("aria-valuetext",position+" percent closed");$("position").value=position;$("position").disabled=locked;$("release").disabled=position===0;
  for(const b of document.querySelectorAll("[data-view]"))b.setAttribute("aria-pressed",String(b.dataset.view===view));
 }
 $("position").addEventListener("input",e=>{position=Number(e.target.value);locked=position===100;renderMembrane()});
@@ -75,10 +75,10 @@ function stack(){
  body(root,m.top,m.bottom);
  drawGate(root,{p:0,tilt,cx,cy:m.bottom,scale,id:"stack-rim-"+m.i});
  drawLugs(root,m.bottom+6,engage*d.stack.illustrativeRotation);
- label(root,260,m.top+Math.max(9,(m.bottom-m.top)*.5),m.v===.5?"½ cup":m.v+" cup"+(m.v===1?"":"s"),{"font-size":12});
+ if(showLabels)label(root,260,m.top+Math.max(9,(m.bottom-m.top)*.5),m.v===.5?"½ cup":m.v+" cup"+(m.v===1?"":"s"),{"font-size":12});
  }
- label(root,158,410,engage===1?"Stacked · proposed lock":engage===0?"Separated modules":"Aligning and engaging",{"text-anchor":"middle","font-size":12});
- $("joinState").textContent=engage===1?"Locked (concept)":engage===0?"Separated":"Engaging";
+ if(showLabels)label(root,158,410,engage===1?"Stacked · proposed lock":engage===0?"Separated modules":"Aligning and engaging",{"text-anchor":"middle","font-size":12});
+ $("joinState").textContent=Math.round(engage*100)+"%";$("join").setAttribute("aria-valuetext",engage===1?"Assembled, proposed lock":engage===0?"Separated":"Engaging");
 }
 $("join").addEventListener("input",stack);stack();
 function connector(){
@@ -89,11 +89,10 @@ function connector(){
  add(root,"path",{d:"M42 20 H101 V41 H86 V64 H42Z",fill:"#d5dbd3",stroke:"#87988a"});
  add(root,"path",{d:"M42 "+y+" H75 V"+(y-8)+" H102 V"+(y+12)+" H86 V"+(y+42)+" H42Z",fill:"#aebbb0",stroke:"#87988a"});
  add(root,"rect",{x:76,y:y-4,width:13,height:6,rx:1,fill:"#63786a"});
- line(root,"M101 42 H139","#83958a");label(root,145,45,"Upper rim",{"font-size":10});
+ if(showLabels){line(root,"M101 42 H139","#83958a");label(root,145,45,"Upper rim",{"font-size":10});
  line(root,"M95 "+(y+8)+" H139","#83958a");label(root,145,y+11,"Lower connector",{"font-size":10});
  line(root,"M85 "+(y-1)+" L119 145 H139","#83958a");label(root,145,148,"Proposed lug",{"font-size":10});
- label(root,18,180,"Sectional concept · not to scale",{"font-size":10});
+ label(root,18,180,"Sectional concept · not to scale",{"font-size":10});}
 }
 $("join").addEventListener("input",connector);connector();
-$("revision").textContent=d.revision;
-$("status").textContent=d.status.physical;
+$("labels").addEventListener("click",()=>{showLabels=!showLabels;$("labels").setAttribute("aria-pressed",String(showLabels));$("legend").hidden=!showLabels;renderMembrane();stack();connector()});
