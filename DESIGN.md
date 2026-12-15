@@ -59,3 +59,7 @@ The exploration surface starts with a single empty 1-cup module with its membran
 ## Discoverable tap interactions (2026-12-15)
 
 The one-cup lab must work without a drag gesture or opening the secondary action menu. An ingredient bag tap starts visible pouring into the selected stack, another tap on that bag stops it, and pouring automatically stops when the reachable supported chamber is full. Dragging a bag remains available. The add-cup control is labeled with two words and positioned immediately above the cup scene, not as a mystery icon in the toolbar. Tapping a size uses the same seat/turn/retract sequence as dragging it onto the selected stack; drag still allows explicit placement. If a top lid obstructs the selected stack, a tapped size is added loose. The automatic fill stop is a simulator usability choice, not a physical dispenser feature. Labels are intentionally minimal but not at the expense of basic discoverability.
+
+## Exhibition order (2026-12-15)
+
+Present the membrane and stack-lock studies first, followed by the interactive ingredient sandbox at the bottom. On wider screens the two technology studies sit side by side and the sandbox spans the row beneath them; on narrow screens the order is membrane, stack, sandbox. No simulation or mechanism behavior changes.

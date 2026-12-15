@@ -2,7 +2,17 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark light"><meta name="theme-color" content="#000000"><link rel="icon" href="./favicon.svg" type="image/svg+xml"><title>container</title><link rel="stylesheet" href="./style.css"></head>
 <body><main>
 <div class="toolbar"><button id="labels" aria-pressed="false" aria-label="Toggle illustration labels" title="Labels"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7v.1"/></svg></button></div>
-<section aria-label="Interactive ingredient laboratory">
+
+<section aria-label="Membrane concept">
+<div class="card">
+<div class="segmented" role="group" aria-label="View"><button data-view="angled" aria-pressed="true">Cutaway</button><button data-view="top" aria-pressed="false">Top</button></div>
+<svg id="gate" viewBox="0 0 340 330" role="img" aria-label="Circular membrane with fixed anchor, single cord and traveling attachment"></svg>
+<div id="legend" class="legend" hidden><span><i style="--swatch:#8cae99"></i>Flexible membrane</span><span><i style="--swatch:#c29b60"></i>Moving attachment</span><span><i style="--swatch:#555e57"></i>Single cord</span></div>
+<div class="controls"><div class="control-title"><label for="position">Open / closed</label><output id="percent" for="position">84%</output></div><input id="position" aria-label="Membrane closure" type="range" min="0" max="100" step="1" value="84"><button class="release" id="release">Release</button></div>
+</div></section>
+<section aria-label="Stack and proposed interlock">
+<div class="card"><div class="walk-head">stack / twist-to-lock</div><svg id="stack" viewBox="0 0 340 365" role="img" aria-label="Three stackable cups with identical retractable bottom gates"></svg><div class="controls"><div class="control-title"><label for="join">stack lock</label><output id="joinState" for="join"></output></div><input id="join" aria-label="Stack assembly" type="range" min="0" max="100" value="0"></div><svg id="connector" viewBox="0 0 300 150" role="img" aria-label="Proposed independent cup connector cross-section"></svg></div></section>
+<section class="sandbox-section" aria-label="Interactive ingredient laboratory">
 <div class="card lab">
 <div class="lab-top"><div class="lab-top-actions"><button id="lab-undo" aria-label="Undo last operation" title="Undo">↶</button><button id="lab-reset" aria-label="Reset simulation" title="Reset">↻</button></div></div>
 <div class="lab-supplies" id="lab-bags" aria-label="Ingredient bags"></div>
@@ -17,13 +27,4 @@
 <div id="lab-message" role="status" class="lab-message"></div>
 <details class="lab-info"><summary>model assumptions</summary>Ideal volumes, gravity-directed transfer and perfect membrane seals. Ingredient colors and flow rates are illustrative, not measured. No packing, friction, bridging or leakage model.</details>
 </div></section>
-<section aria-label="Membrane concept">
-<div class="card">
-<div class="segmented" role="group" aria-label="View"><button data-view="angled" aria-pressed="true">Cutaway</button><button data-view="top" aria-pressed="false">Top</button></div>
-<svg id="gate" viewBox="0 0 340 330" role="img" aria-label="Circular membrane with fixed anchor, single cord and traveling attachment"></svg>
-<div id="legend" class="legend" hidden><span><i style="--swatch:#8cae99"></i>Flexible membrane</span><span><i style="--swatch:#c29b60"></i>Moving attachment</span><span><i style="--swatch:#555e57"></i>Single cord</span></div>
-<div class="controls"><div class="control-title"><label for="position">Open / closed</label><output id="percent" for="position">84%</output></div><input id="position" aria-label="Membrane closure" type="range" min="0" max="100" step="1" value="84"><button class="release" id="release">Release</button></div>
-</div></section>
-<section aria-label="Stack and proposed interlock">
-<div class="card"><div class="walk-head">stack / twist-to-lock</div><svg id="stack" viewBox="0 0 340 365" role="img" aria-label="Three stackable cups with identical retractable bottom gates"></svg><div class="controls"><div class="control-title"><label for="join">stack lock</label><output id="joinState" for="join"></output></div><input id="join" aria-label="Stack assembly" type="range" min="0" max="100" value="0"></div><svg id="connector" viewBox="0 0 300 150" role="img" aria-label="Proposed independent cup connector cross-section"></svg></div></section>
 <noscript>Enable JavaScript to use the illustrations.</noscript></main><script type="module" src="./app.js"></script><script type="module" src="./sim.js"></script></body></html>
