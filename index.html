@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark light"><title>container — design studies</title><link rel="stylesheet" href="./style.css"></head>
+<body><main>
+<header><h1>container</h1><p>Retractable-bottom measuring cups</p><small id="revision"></small></header>
+<section aria-labelledby="membrane-title"><h2 id="membrane-title">01 / Membrane</h2>
+<div class="card">
+<div class="segmented" role="group" aria-label="View"><button data-view="angled" aria-pressed="true">Angled cutaway</button><button data-view="top" aria-pressed="false">Top view</button></div>
+<svg id="gate" viewBox="0 0 340 330" role="img" aria-label="Circular membrane with fixed anchor, single cord and traveling attachment"></svg>
+<div class="legend"><span><i style="--swatch:#8cae99"></i>Flexible membrane</span><span><i style="--swatch:#c29b60"></i>Moving attachment</span><span><i style="--swatch:#555e57"></i>Single cord</span></div>
+<div class="controls"><div class="control-title"><label for="position">Rotate around the circumference</label><output id="percent">84% closed</output></div><input id="position" type="range" min="0" max="100" step="1" value="84"><div class="ends"><span>Open</span><span>Closed</span></div><button class="release" id="release">Release closure</button></div>
+</div><p class="note">Approved visual reference. Approximate mesh motion, not a demonstrated zipper, seal or load-bearing bottom. The final latch and overlap remain unresolved.</p></section>
+<section aria-labelledby="stack-title"><h2 id="stack-title">02 / Stack &amp; interlock</h2><div class="card"><div class="section-label">Proposed connector</div><svg id="stack" viewBox="0 0 340 430" role="img" aria-label="Three stackable cups with identical retractable bottom gates"></svg><div class="controls"><div class="control-title"><label for="join">Assemble the stack</label><output id="joinState"></output></div><input id="join" type="range" min="0" max="100" value="0"><div class="ends"><span>Separated</span><span>Locked</span></div></div><svg id="connector" viewBox="0 0 260 190" role="img" aria-label="Proposed independent cup connector cross-section"></svg></div><p class="note">The stack reuses the same membrane and rim model. The illustrated bayonet-style connector is an untested proposal; no connector profile, dimensions or seal are finalized. The interlock must be independent of the closure actuator.</p></section>
+<footer><p id="status"></p><a href="https://github.com/natanai/container">Source repository</a> · <a href="https://github.com/natanai/container/blob/main/DESIGN.md">Design record</a></footer>
+<noscript>Enable JavaScript to use the interactive motion studies.</noscript></main><script type="module" src="./app.js"></script></body></html>
