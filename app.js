@@ -45,10 +45,15 @@ export function drawGate(root,{p=84,tilt=d.angledTilt,cx=170,cy=144,scale=1.25,a
  add(root,"circle",{cx:mover[0],cy:mover[1],r:3*scale,fill:"#c29b60",stroke:"#866334","stroke-width":.7});
  // Small curved grip, flush with outer edge. Ribs are projected in the same coordinate system.
  const half=rad(d.grip.arcDegrees)/2;
- band(root,proj,d.outerRadius-d.grip.radialWidth,d.outerRadius,tip-half,tip+half,"#50685a","#a1b3a6",.65);
+ const grip=band(root,proj,d.outerRadius-d.grip.radialWidth,d.outerRadius,tip-half,tip+half,"#334c3c","#e2c583",1.15);
+ if(id==="main-rim"||/^lab-\d+-gate$/.test(id)){
+  grip.setAttribute("class","live-grip");
+  grip.setAttribute("data-grip","true");
+  if(id!=="main-rim")grip.setAttribute("data-gate",id.split("-")[1]);
+ }
  for(let i=0;i<d.grip.ribs;i++){
   const a=tip+(i-1)*half*.55,pt=r=>proj([r*Math.cos(a),r*Math.sin(a),0]);
-  line(root,"M"+pt(d.outerRadius-d.grip.radialWidth+1).join(" ")+" L"+pt(d.outerRadius-1).join(" "),"#c4d2c7",Math.max(.5,scale*.85))
+  line(root,"M"+pt(d.outerRadius-d.grip.radialWidth+1).join(" ")+" L"+pt(d.outerRadius-1).join(" "),"#c4d2c7",Math.max(.5,scale*.85),{"pointer-events":"none"})
  }
  if(annotations){
  line(root,"M"+anchor[0]+" "+(anchor[1]-4)+" L25 47 H83");label(root,13,36,terms.anchor,{"font-size":10});
@@ -58,12 +63,27 @@ export function drawGate(root,{p=84,tilt=d.angledTilt,cx=170,cy=144,scale=1.25,a
 }
 let position=d.defaultPosition,view=d.initialView,locked=false,showLabels=false;
 function renderMembrane(){const svg=$("gate");svg.replaceChildren();drawGate(svg,{p:position,tilt:view==="top"?0:d.angledTilt,annotations:showLabels,locked,id:"main-rim"});
- $("percent").textContent=position+"%";$("position").setAttribute("aria-valuetext",position+" percent closed");$("position").value=position;$("position").disabled=locked;$("release").disabled=position===0;
+ $("percent").textContent=position===0?"open":position===100?"closed":position+"% closed";$("release").setAttribute("aria-pressed",String(position===0));$("close-gate").setAttribute("aria-pressed",String(position===100));$("close-gate").disabled=position===100;$("position").setAttribute("aria-valuetext",position+" percent closed");$("position").value=position;$("position").disabled=locked;$("release").disabled=position===0;
  for(const b of document.querySelectorAll("[data-view]"))b.setAttribute("aria-pressed",String(b.dataset.view===view));
 }
-$("position").addEventListener("input",e=>{position=Number(e.target.value);locked=position===100;renderMembrane()});
+$("position").addEventListener("input",e=>{gateMotion++;position=Number(e.target.value);locked=position===100;renderMembrane()});
 for(const b of document.querySelectorAll("[data-view]"))b.addEventListener("click",()=>{view=b.dataset.view;renderMembrane()});
-$("release").addEventListener("click",()=>{position=0;locked=false;renderMembrane()});
+let gateMotion=0;
+function animateGate(target){
+ const token=++gateMotion,from=position;
+ if(globalThis.matchMedia?.("(prefers-reduced-motion: reduce)").matches||typeof requestAnimationFrame!=="function"){position=target;locked=target===100;renderMembrane();return}
+ let start=null;locked=false;
+ function frame(time){
+  if(token!==gateMotion)return;
+  if(start===null)start=time;const q=Math.min(1,(time-start)/650);
+  position=Math.round(from+(target-from)*q);locked=position===100;renderMembrane();
+  if(q<1)requestAnimationFrame(frame)
+ }
+ requestAnimationFrame(frame)
+}
+$("release").addEventListener("click",()=>animateGate(0));
+$("close-gate").addEventListener("click",()=>animateGate(100));
+$("gate").addEventListener("click",e=>{if(e.target.closest?.("[data-grip]"))animateGate(position===100?0:100)});
 renderMembrane();
 export function cupHeight(capacity){return Math.max(12,capacity*d.cupView.heightPerCup/4)}
 export function drawCup(root,{cx,top,height,scale=.5,p=0,flour=0,capacity=4,selected=false,id="cup",rotation=0,surface=true,contents=null}){
@@ -131,7 +151,7 @@ function stack(){
  }
  if(q>=.66&&q<1)rotationArrow(root,cx,layout[1].top,d.outerRadius*scale+11,22);
  if(q===1)label(root,260,layout[1].top+5,"✓",{fill:"#a5cdb3","font-size":15});
- $("joinState").textContent=q===1?"locked":q===0?"apart":q<.66?"align":"twist";
+ $("joinState").textContent=q===1?"locked":q===0?"separated":q<.66?"aligning":"turning";$("separate-stack").setAttribute("aria-pressed",String(q===0));$("lock-stack").setAttribute("aria-pressed",String(q===1));$("separate-stack").disabled=q===0;$("lock-stack").disabled=q===1;
  $("join").setAttribute("aria-valuetext",q===1?"Proposed lock engaged":q===0?"Separated":q<.66?"Align and seat":"Rotate to engage");
 }
 function connector(){
@@ -155,5 +175,14 @@ function connector(){
  if(q>=.66&&q<1)rotationArrow(root,cx,cy,62,62);
  label(root,cx,139,q===1?"locked":q<.66?"align":"twist",{"text-anchor":"middle","font-size":10,fill:"#9eb3a5"});
 }
-$("join").addEventListener("input",()=>{stack();connector()});stack();connector();
+let stackMotion=0;
+function animateStack(target){
+ const token=++stackMotion,from=Number($("join").value);
+ const update=q=>{$("join").value=String(q);stack();connector()};
+ if(globalThis.matchMedia?.("(prefers-reduced-motion: reduce)").matches||typeof requestAnimationFrame!=="function"){update(target);return}
+ let start=null;
+ function frame(time){if(token!==stackMotion)return;if(start===null)start=time;const q=Math.min(1,(time-start)/950);update(Math.round(from+(target-from)*q));if(q<1)requestAnimationFrame(frame)}
+ requestAnimationFrame(frame)
+}
+$("join").addEventListener("input",()=>{stackMotion++;stack();connector()});$("separate-stack").addEventListener("click",()=>animateStack(0));$("lock-stack").addEventListener("click",()=>animateStack(100));stack();connector();
 $("labels").addEventListener("click",()=>{showLabels=!showLabels;$("labels").setAttribute("aria-pressed",String(showLabels));$("legend").hidden=!showLabels;renderMembrane();stack();connector()});

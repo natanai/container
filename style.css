@@ -43,3 +43,28 @@ main{max-width:1120px;gap:12px}.card{padding:12px 14px}.walkthrough{max-width:no
 .lab-stage{min-height:0;background:#0a100c;border-color:#26362b}.lab-stage svg{min-height:0}
 .lab-readout{font-size:12px;padding:7px 1px}.lab-meter{font-size:11px}
 .lab-bag[aria-pressed=true]{box-shadow:inset 0 0 0 1px #a4d8b4;background:#2a4332!important}.lab-bag[aria-pressed=true] small{color:#ebf7ed;font-weight:600}
+
+/* Explicit visual affordances: the same control reports state and changes it. */
+.state-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:5px}
+.state-action{display:flex;align-items:center;justify-content:center;gap:7px;border:1px solid #75887b;border-radius:7px;background:#152019;text-transform:none;min-height:44px;font-weight:600}
+.state-action[aria-pressed=true]{background:#314a39;border-color:#b5cfbc;color:#edf5ed;opacity:1}
+.state-action[aria-pressed=true]::before,.state-action[aria-pressed=true]::after{content:none}
+.state-action:active:not(:disabled){background:#4a6853}
+.state-symbol{width:14px;height:14px;border:1.5px solid #c0dac6;border-radius:50%;display:inline-block}
+.closed-symbol{background:#c0dac6}
+.control-title output{font-weight:650;color:#d7e7d9}
+input[type=range]{accent-color:#b7d6bf}
+.lab-supplies{display:flex;justify-content:center;padding:0 0 8px}
+.lab .lab-bag{display:grid;grid-template-columns:46px 1fr;grid-template-rows:auto auto;column-gap:12px;align-items:center;justify-items:start;width:min(100%,210px);padding:8px 15px;border:1px solid #718d78;background:#17251b}
+.lab-bag svg{grid-row:1/3;width:42px;height:50px}
+.lab-bag span{font-size:15px;font-weight:650}.lab-bag small{font-size:13px;color:#c5e5cb}
+.lab .lab-bag:active{transform:scale(.98)}
+.lab-tools>summary{width:auto;min-height:44px;padding:0 12px;font-size:13px;letter-spacing:0;gap:7px;border:1px solid #34483a;border-radius:8px;margin-top:5px;margin-bottom:5px}
+.lab-tools[open]>summary span{transform:rotate(180deg)}
+.lab-stage .gate-control,.lab-stage .seam-control{cursor:pointer;touch-action:manipulation}
+.lab-stage .gate-control:hover,.lab-stage .seam-control:hover{filter:brightness(1.25)}
+.lab-stage .gate-control:active,.lab-stage .seam-control:active{filter:brightness(1.45)}
+.lab-stage .lab-hit[data-body]:hover{stroke:#819b88;stroke-dasharray:3 3;stroke-width:.8}
+.lab-top-actions button:not(:disabled){border:1px solid #3e5044;background:#141d17}
+
+.live-grip{cursor:pointer;touch-action:manipulation}.live-grip:hover{filter:brightness(1.5)}.lab-stage .seam-control:focus-visible,.lab-stage .gate-control:focus-visible{stroke:#fff;stroke-width:2}

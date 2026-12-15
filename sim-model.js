@@ -1,17 +1,15 @@
 // Ideal-volume sandbox. All amounts are integer thousandths of a US cup.
 export const UNIT=1000, CAPACITIES=[250,500,1000,2000,4000], MAX_CUPS=8;
 export const ingredients=Object.freeze({
- flour:{name:"flour",color:"#ded4b9",surface:"#f3ead7",rate:105,grain:1},
- sugar:{name:"sugar",color:"#e5e4df",surface:"#f9f8ee",rate:135,grain:1.2},
- rice:{name:"rice",color:"#c9b991",surface:"#e6d7b2",rate:160,grain:1.6}
+ flour:{name:"flour",color:"#ded4b9",surface:"#f3ead7",rate:105,grain:1}
 });
 // Rates are demonstration parameters per 100ms tick, not measured material properties.
 export const amount=c=>c.layers.reduce((n,l)=>n+l.amount,0);
 export const groupOf=(s,id)=>s.groups.find(g=>g.ids.includes(id));
 export const cupOf=(s,id)=>s.cups.find(c=>c.id===id);
-export const inventory=()=>({flour:0,sugar:0,rice:0});
+export const inventory=()=>({flour:0});
 export function fresh(){
- const s={cups:[],groups:[],nextId:1,nextGroup:1,selected:null,ingredient:"flour",bags:{flour:8000,sugar:8000,rice:8000},added:inventory(),bowl:inventory(),spill:inventory(),bowlGroup:null,pouring:null,flows:[]};
+ const s={cups:[],groups:[],nextId:1,nextGroup:1,selected:null,ingredient:"flour",bags:{flour:8000},added:inventory(),bowl:inventory(),spill:inventory(),bowlGroup:null,pouring:null,flows:[]};
  addCup(s,1000);
  s.selected=s.cups[0].id;return s;
 }

@@ -63,3 +63,9 @@ The one-cup lab must work without a drag gesture or opening the secondary action
 ## Exhibition order (2026-12-15)
 
 Present the membrane and stack-lock studies first, followed by the interactive ingredient sandbox at the bottom. On wider screens the two technology studies sit side by side and the sandbox spans the row beneath them; on narrow screens the order is membrane, stack, sandbox. No simulation or mechanism behavior changes.
+
+## Clear interactive states and flour-only sandbox (2026-12-15)
+
+Flour is the only sandbox ingredient; remove the sugar and rice options and their unused inventories/rates. The technology demonstrations have explicit endpoint buttons with active states and animated transitions, in addition to their continuous sliders. Open and closed membranes are labeled in place, using an empty or filled circle plus text; the state label is itself the toggle. The seam detach control is available on each joined interface. These are UI cues, not additional physical parts. Cup drawings have a minimum displayed height for legible controls in the sandbox; these are illustrative proportions. The flour bag has a visible Pour/Stop affordance, and secondary actions are labeled More rather than hidden behind an ambiguous ellipsis. Maintain the membrane/stack/sandbox page order and existing physical-model limitations.
+
+The highlighted physical grip also responds to a tap wherever visible, while the adjacent state control remains the larger, explicit alternative. Seam taps use the stable scene pointer handler so redraws during flow do not discard them.
