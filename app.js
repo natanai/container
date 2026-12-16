@@ -158,7 +158,8 @@ function stack(){
   if(m.i<heights.length-1&&gap>16){const y=m.top+m.height+seam+gap*.5;line(root,"M170 "+(y-4)+" v9 m-4 -4 l4 4 4 -4",stackMoving?"var(--motion)":"#aaaaaa",1.3)}
  }
  if(q>=.66&&q<1)rotationArrow(root,cx,layout[1].top,d.outerRadius*scale+11,22,false,stackMoving);
- if(q===1)label(root,260,layout[1].top+5,"✓",{fill:"#c3c3c3","font-size":15});
+ // Each joined interface gets its own lock indicator; the bottom rim is not a joint.
+ if(q===1)for(const lower of layout.slice(1))label(root,260,lower.top+5,"✓",{fill:"#c3c3c3","font-size":15});
  $("joinState").textContent=q===1?"locked":q===0?"separated":q<.66?"aligning":"turning";$("separate-stack").setAttribute("aria-pressed",String(q===0));$("lock-stack").setAttribute("aria-pressed",String(q===1));$("separate-stack").disabled=q===0;$("lock-stack").disabled=q===1;
  $("join").setAttribute("aria-valuetext",q===1?"Proposed lock engaged":q===0?"Separated":q<.66?"Align and seat":"Rotate to engage");
 }
