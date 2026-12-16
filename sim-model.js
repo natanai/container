@@ -27,12 +27,6 @@ function take(c,n){
  while(n>0&&c.layers.length){const l=c.layers[0],v=Math.min(n,l.amount);out.push({kind:l.kind,amount:v});l.amount-=v;n-=v;if(!l.amount)c.layers.shift()}
  return out
 }
-function send(s,g,source,dest,n){
- const moved=take(source,n);for(const l of moved){if(dest)push(dest,l);else s.released[l.kind]+=l.amount;
- s.flows.push({from:source.id,to:dest?.id||null,group:g.id,kind:l.kind,amount:l.amount})}
-}
-// Flow is local and incremental: material cannot cross closed membranes.
-// Bottom-up evaluation makes downstream capacity available first; no teleporting across a cup in one tick.
 // Closure is a percentage: 100 seals the passage; 0 is fully open.
 const restingClosure=c=>c.closed?100:0;
 export function apertureRate(rate,closure){
@@ -49,30 +43,55 @@ export function reachableRoom(s,g,closureOf=restingClosure){
 }
 export function tick(s,closureOf=restingClosure){
  s.flows=[];
+ const events=new Map();
+ function record(g,from,to,kind,n){
+  if(!n)return;
+  const key=[g.id,from,to,kind].join(":");
+  const event=events.get(key);
+  if(event)event.amount+=n;
+  else{const f={from,to,group:g.id,kind,amount:n};events.set(key,f);s.flows.push(f)}
+ }
  for(const g of s.groups){
-  for(let i=g.ids.length-1;i>=0;i--){
-   const c=cupOf(s,g.ids[i]),closure=closureOf(c);if(closure>=100||!amount(c))continue;
-   const dest=i+1<g.ids.length?cupOf(s,g.ids[i+1]):null;
-   const rate=apertureRate(ingredients[c.layers[0].kind].rate,closure);
-   const n=Math.min(amount(c),rate,dest?dest.capacity-amount(dest):Infinity);
-   if(n>0)send(s,g,c,dest,n)
+  const cups=g.ids.map(id=>cupOf(s,id));
+  const closures=cups.map(closureOf);
+  // Fully open internal passages are not artificial storage floors. Only
+  // partial apertures and the external outlet have a shared tick budget.
+  const budget=cups.map((c,i)=>closures[i]===0&&i<cups.length-1?Infinity:apertureRate(ingredients.flour.rate,closures[i]));
+  function pass(i,kind,n){
+   const allowed=Math.min(n,budget[i]);if(allowed<=0)return 0;
+   const moved=i+1<cups.length?receive(i+1,kind,allowed):allowed;
+   if(i===cups.length-1)s.released[kind]+=moved;
+   budget[i]-=moved;
+   record(g,cups[i].id,cups[i+1]?.id??null,kind,moved);
+   return moved;
   }
- }
- const p=s.pouring;
- if(p){
-  const g=s.groups.find(g=>g.id===p.group);
-  if(!g||g.top||!s.bags[p.kind])s.pouring=null;
-  else{
-   const c=cupOf(s,g.ids[0]);
-   const room=p.stopAtFull?reachableRoom(s,g,closureOf):Infinity;
-   const n=p.stopAtFull?Math.min(ingredients[p.kind].rate,s.bags[p.kind],room,c.capacity-amount(c)):Math.min(ingredients[p.kind].rate,s.bags[p.kind]);
-   const accepted=Math.min(n,c.capacity-amount(c));
-   s.bags[p.kind]-=n;s.added[p.kind]+=n;
-   push(c,{kind:p.kind,amount:accepted});s.spill[p.kind]+=n-accepted;
-   if(n>0)s.flows.push({from:null,to:c.id,group:g.id,kind:p.kind,amount:n});
-   if(!s.bags[p.kind]||(p.stopAtFull&&reachableRoom(s,g,closureOf)===0))s.pouring=null;
+  function receive(i,kind,n){
+   // Transit is continuous: seek the lowest available space before depositing
+   // anything here. Back up only when capacity or a restricted gate requires it.
+   const through=pass(i,kind,n);
+   const held=Math.min(n-through,cups[i].capacity-amount(cups[i]));
+   push(cups[i],{kind,amount:held});
+   return through+held;
   }
+  // Existing stock drains progressively rather than jumping to a new chamber
+  // when a gate opens. Newly arriving material can traverse empty open cups
+  // in this same tick, with a flow event at each crossed interface.
+  for(let i=cups.length-1;i>=0;i--){
+   const c=cups[i],l=c.layers[0];if(!l||closures[i]>=100)continue;
+   const moved=pass(i,l.kind,Math.min(l.amount,ingredients[l.kind].rate));
+   take(c,moved);
+  }
+  const p=s.pouring;if(!p||p.group!==g.id)continue;
+  if(g.top||!s.bags[p.kind]){s.pouring=null;continue}
+  const room=p.stopAtFull?reachableRoom(s,g,closureOf):Infinity;
+  const n=Math.min(ingredients[p.kind].rate,s.bags[p.kind],room);
+  const accepted=receive(0,p.kind,n);
+  const used=p.stopAtFull?accepted:n;
+  s.bags[p.kind]-=used;s.added[p.kind]+=used;s.spill[p.kind]+=used-accepted;
+  record(g,null,cups[0].id,p.kind,used);
+  if(!s.bags[p.kind]||(p.stopAtFull&&reachableRoom(s,g,closureOf)===0))s.pouring=null;
  }
+ if(s.pouring&&!s.groups.some(g=>g.id===s.pouring.group))s.pouring=null;
  return s.flows.length>0;
 }
 export function split(s,groupId,index){
