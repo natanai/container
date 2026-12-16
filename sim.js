@@ -200,7 +200,11 @@ function scene(){
    if(!demo&&n===1)label(root,cx,captionY,volume(fill)+" / "+volume(cap)+" cup",{"font-size":11,fill:selectedGroup?"#e5e5e5":"#afafaf","font-weight":selectedGroup?600:400});
    
    rowY=Math.max(rowY,n===1&&!demo?captionY+20:bottomY+20);
-   if(s.pouring?.group===g.id){bagArt(root,s.pouring.kind,cx+13,top0-36,.9,-120,!assembly&&!gateMotion&&!separation);if(!demo)hit(root,{x:cx-7,y:top0-56,width:40,height:40},()=>{if(!demo){s.pouring=null;s.flows=s.flows.filter(f=>f.from!==null);render()}},"Stop pouring")}
+   // Keep the bag visible through its final recorded pour tick, including auto-stop.
+   const activePour=s.pouring?.group===g.id?s.pouring:null;
+   const lastPour=s.flows.find(f=>f.from===null&&f.group===g.id&&f.to===g.ids[0]);
+   const visiblePour=activePour||lastPour;
+   if(visiblePour){bagArt(root,visiblePour.kind,cx+13,top0-36,.9,-120,!assembly&&!gateMotion&&!separation);if(!demo&&activePour)hit(root,{x:cx-7,y:top0-56,width:40,height:40},()=>{if(!demo){s.pouring=null;s.flows=s.flows.filter(f=>f.from!==null);render()}},"Stop pouring")}
  }
  const height=Math.max(canvasHeight,Math.ceil(rowY),drag?.moving?drag.canvasHeight:0);
  root.setAttribute("viewBox","0 0 360 "+height);
