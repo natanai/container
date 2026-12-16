@@ -88,14 +88,15 @@ function sceneAccessory(root,g,kind,x,y,w,h){
 }
 function scene(){
  const root=$("lab-scene");root.replaceChildren();sceneLayout=[];const n=s.groups.length;
- if(!n){root.setAttribute("viewBox","0 0 360 250");label(root,180,125,"+");return}
+ if(!n){root.setAttribute("viewBox","0 0 360 370");label(root,180,125,"+");return}
  // A bench with independent stacks. Keep equal diameters/heights at any given zoom.
  const cols=Math.min(n,2),cell=360/cols,sc=n===1?.82:.39;
+ const canvasHeight=370,baseDatum=234;
  const seam=design.cupView.seam*sc,hr=c=>Math.max(44,cupHeight(c.capacity/250)*sc);
  const gh=g=>g.ids.reduce((v,id)=>v+hr(cupOf(s,id)),0)+Math.max(0,g.ids.length-1)*seam;
  const layout=new Map(),controls=[],capacities=[];let rowY=0;
  for(let start=0;start<n;start+=cols){
-  const row=s.groups.slice(start,start+cols),rowH=Math.max(...row.map(gh)),baseline=rowY+Math.max(70,58+rowH);
+  const row=s.groups.slice(start,start+cols),rowH=Math.max(...row.map(gh)),baseline=rowY+Math.max(n===1?baseDatum:70,58+rowH);
   let rowBottom=baseline+30;
   for(let j=0;j<row.length;j++){
    const g=row[j],offset=(360-cell*row.length)/2,cx=offset+cell*(j+.5)-(n===1?18:8),top0=baseline-gh(g);let top=top0;
@@ -131,19 +132,19 @@ function scene(){
    // Keep an unobstructed fall zone below the mechanism, with no catch vessel.
    let bottomY=baseline+ellipseDepth+rimDepth;
    if(g.base){const y=baseline+rimDepth+7;sceneAccessory(root,g,"base",cx,y+ellipseDepth*.6,rimRadius*1.8,Math.max(17,ellipseDepth*.8));bottomY=Math.max(bottomY,y+ellipseDepth+4)}
-   const drainY=bottomY+48;
+   const drainY=bottomY+(n===1?48:demo?12:32);
    bottomY=drainY;
    const last=layout.get(g.ids.at(-1));if(last)last.drainY=drainY;
    const fill=g.ids.reduce((v,id)=>v+amount(cupOf(s,id)),0),cap=g.ids.reduce((v,id)=>v+cupOf(s,id).capacity,0);
    const captionY=bottomY+16;
    if(!demo)label(root,cx,captionY,volume(fill)+" / "+volume(cap)+" cup",{"font-size":11,fill:selectedGroup?"#e5e5e5":"#afafaf","font-weight":selectedGroup?600:400});
    if(!demo&&selectedGroup&&s.groups.length>1)svg(root,"path",{d:"M"+(cx-12)+" "+(captionY+5)+" h24",stroke:"var(--focus)","stroke-width":1.4,"pointer-events":"none"});
-   rowBottom=Math.max(rowBottom,captionY+12);
+   rowBottom=Math.max(rowBottom,demo?bottomY+12:captionY+12);
    if(s.pouring?.group===g.id){bagArt(root,s.pouring.kind,cx+Math.min(cell*.26,45),top0-30,.72,-42,!assembly&&!gateMotion);if(!demo)hit(root,{x:cx+Math.min(cell*.26,45)-20,y:top0-48,width:40,height:40},()=>{if(!demo){s.pouring=null;render()}},"Stop pouring")}
   }
   rowY=rowBottom+8;
  }
- root.setAttribute("viewBox","0 0 360 "+Math.max(demo?310:190,rowY));
+ root.setAttribute("viewBox","0 0 360 "+Math.max(canvasHeight,Math.ceil(rowY)));
  for(const c of capacities){
   const edge=c.cx-design.radius*c.sc,outer=c.cx-design.outerRadius*c.sc;
   const x=outer-5,y=c.cy,color=c.moving?"var(--motion)":"#eeeeee";
@@ -445,6 +446,7 @@ const demoSteps=[
 function demoBusy(){return !!(assembly||gateMotion||demo?.waiting)}
 function syncDemo(){
  const active=!!demo,busy=demoBusy();
+ $("lab-panel").setAttribute("data-demo",String(active));$("lab-heading").textContent=active?"demonstration":"sandbox";$("lab-top-actions").hidden=active;
  $("demo-caption").hidden=!active;$("demo-narration").hidden=!active;$("demo-nav").hidden=!active;$("lab-dock").hidden=active;
  if(!active)return;
  const done=demo.step===demoSteps.length-1&&!busy;
@@ -458,11 +460,17 @@ function syncDemo(){
  $("demo-next").setAttribute("aria-label",done?"Continue exploring":"Next demonstration step");
  $("demo-explore").hidden=done;$("demo-explore").disabled=busy;$("demo-exit").disabled=busy;
 }
+function withStageAnchor(change){
+ const stage=$("lab-stage");const before=stage.getBoundingClientRect?.().top;
+ change();
+ const after=stage.getBoundingClientRect?.().top;
+ if(Number.isFinite(before)&&Number.isFinite(after)&&Math.abs(after-before)>1&&typeof window!=="undefined")window.scrollBy(0,after-before);
+}
 function enterDemo(){
  if(demo||assembly||gateMotion||drag||bagDrag)return;
  const previous={s:clone(s),history:history.slice(),palette,joining};
  previous.s.pouring=null;previous.s.flows=[];
- demo={previous,step:0,snapshots:[],waiting:false,acting:false};s=fresh(500);history=[];joining=null;palette=false;say("");render()
+ withStageAnchor(()=>{demo={previous,step:0,snapshots:[],waiting:false,acting:false};s=fresh(500);history=[];joining=null;palette=false;say("");render()})
 }
 function advanceDemo(){
  if(!demo||demoBusy()||demo.step>=demoSteps.length-1)return;
@@ -476,10 +484,11 @@ function retreatDemo(){
 }
 function exitDemo(keep){
  if(!demo||demoBusy())return;
- const old=demo.previous;demo=null;
+ const old=demo.previous;
+ withStageAnchor(()=>{demo=null;
  if(!keep){s=old.s;history=old.history;palette=old.palette;joining=old.joining}
  else {history=[];palette=false;joining=null}
- say("");render()
+ say("");render()})
 }
 $("lab-demo").addEventListener("click",enterDemo);
 $("demo-next").addEventListener("click",()=>{if(demo&&!demoBusy()&&demo.step===demoSteps.length-1)exitDemo(true);else advanceDemo()});

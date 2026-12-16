@@ -101,6 +101,20 @@ button:focus-visible,input:focus-visible,.lab button:focus-visible{outline:1px d
 .demo-narration{display:flex;flex-direction:column;gap:5px;min-height:65px;padding:12px 3px 6px;text-align:center;line-height:1.4}
 #demo-step{font-size:15px;font-weight:600;color:#eeeeee}
 #demo-detail{font-size:12px;color:#aaaaaa}
-.lab:has(#demo-caption:not([hidden])) .lab-top-actions,.lab:has(#demo-caption:not([hidden])) .lab-info,.lab:has(#demo-caption:not([hidden])) .lab-meter{display:none}
-.lab:has(#demo-caption:not([hidden])) .lab-heading{display:none}
-.lab:has(#demo-caption:not([hidden])) .lab-top{padding:0}
+
+/* One stationary instrument, with interchangeable control rows. */
+.lab{overflow-anchor:none}
+.lab-top{height:48px;min-height:48px;padding:0 2px 4px}
+.lab-top-actions{height:44px}
+.lab-top .demo-caption{padding:0;min-height:44px;align-items:center;margin-left:auto}
+.lab-mode-strip{display:grid;grid-template-columns:minmax(0,1fr);min-height:88px;height:88px;align-items:stretch}
+.lab-mode-strip>.lab-dock,.lab-mode-strip>.demo-narration{grid-area:1/1}
+.lab-mode-strip>.lab-dock{padding:6px 0 8px}
+.lab-mode-strip>.demo-narration{border-top:1px solid var(--faint);padding:6px 3px 8px;min-height:0;justify-content:center}
+.lab-stage{aspect-ratio:360/370;max-height:none;overflow:auto;overflow-anchor:none}
+.lab-stage>svg{width:100%;height:auto}
+.lab-footer{min-height:64px}
+.lab[data-demo=true] .lab-info,.lab[data-demo=true] .lab-meter{display:none}
+.lab[data-demo=true] .lab-footer{display:flex;flex-direction:column;justify-content:center}
+.lab[data-demo=true] .demo-nav{margin:0}
+@media(max-width:360px){#demo-step{font-size:14px}#demo-detail{font-size:11px}.lab-mode-strip{height:88px}}
