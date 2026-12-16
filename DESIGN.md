@@ -109,3 +109,7 @@ The workbench uses a constant scale even after separation; when multiple detache
 ## Progressive ingredient flow
 
 Use the animated membrane closure percentage as the flow aperture, rather than freezing the ingredient clock until the actuator reaches its endpoint. A fully closed membrane passes nothing; every nonzero opening permits an illustrative trickle, with the transfer rate increasing linearly to the existing full-open rate. Closing progressively reduces the rate. This applies at the base and between modules, including the membrane opening phase after a stack lock engages. The simulated stream originates near the exposed part of the opening; quantity is conserved in integer thousandths of a cup. The linear rate is an illustration, not a measured granular discharge law: actual flour can bridge or clog at small openings.
+
+## Persistent playback transport
+
+The same physical UI button in the upper-right corner starts the demonstration, advances each operation, indicates busy motion, and finishes into free exploration. Previous, explore, and exit are adjacent in the same header during playback. Step progress shares the left header label. No playback controls remain beneath the scene, and the header height and primary button position are unchanged across modes. The scene and simulation are unaffected.

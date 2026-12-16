@@ -57,13 +57,13 @@ input[type=range]{accent-color:var(--bright)}
 .lab-meter span{white-space:nowrap}
 .lab-message{color:#c5c5c5;font-size:12px;padding:4px 2px}.lab-message:empty{display:none}
 .lab-info{font-size:10px;color:#919191;line-height:1.5;padding:2px}.lab-info summary{cursor:pointer}
-.demo-caption{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:8px 3px;color:#ebebeb;font-size:14px;font-weight:600}
+
 #demo-count{font-size:11px;color:#b4b4b4;font-variant-numeric:tabular-nums}
-.demo-nav{display:flex;gap:5px;align-items:center;padding:7px 0}
-.demo-nav button{border:1px solid #5e5e5e;background:#232323;padding:5px 9px;min-width:44px}
-.demo-nav #demo-next{flex:1;min-width:0;background:#cdcdcd;color:#1d1d1d;font-weight:650}
-.demo-nav #demo-prev,.demo-nav #demo-exit{font-size:20px;padding:0}
-.demo-nav #demo-next:disabled{opacity:.8;background:#313131;color:#e0e0e0}.demo-nav #demo-explore{font-size:12px}
+
+
+
+
+
 @media(min-width:800px){.lab{width:100%}.lab-stage{max-height:640px}.lab-dock button{font-size:12px;min-height:70px}}
 @media(prefers-reduced-motion:reduce){.lab *{animation:none!important;transition:none!important}}
 
@@ -74,14 +74,14 @@ html,body,main,.card,.lab,.lab-stage{background:var(--void)}
 button,input,select,summary,.state-action,.lab button,.lab-dock button,.lab-stage{border-radius:0}
 button:focus-visible,input:focus-visible,.lab button:focus-visible{outline:1px dotted var(--focus)}
 .lab-top-actions button,.lab-top-actions .demo-play{background:transparent;border:1px solid var(--line);color:var(--bright)}
-.lab-dock button,.lab-shelf button,.lab-context button,.demo-nav button,.state-action{background:var(--void);border:1px solid var(--line);color:var(--bright)}
+.lab-dock button,.lab-shelf button,.lab-context button,
 .lab-dock button[aria-pressed=true],.lab-dock button[aria-expanded=true],.state-action[aria-pressed=true]{background:var(--stripe);border-color:var(--bright);color:var(--bright)}
 .lab-dock button[aria-expanded=true],.lab-dock button[aria-pressed=true]:not(.lab-bag){border-color:var(--focus)}
 .lab-dock .lab-bag[aria-pressed=true]:not(:disabled){border-color:var(--motion);color:var(--motion);background:var(--void)}
 .lab-dock .lab-bag[aria-pressed=true]:not(:disabled) svg path{stroke:var(--motion)}
 .lab button:hover:not(:disabled),.state-action:active:not(:disabled){background:var(--stripe);border-color:var(--bright)}
-.demo-nav #demo-next{background:var(--void);color:var(--bright);border-color:var(--bright)}
-.demo-nav #demo-next:disabled{background:var(--void);color:var(--motion);border-color:var(--motion)}
+
+
 #lab-demo:not(:disabled):hover{border-color:var(--focus);color:var(--focus)}
 .lab-heading,.lab-meter,.lab-info,.demo-caption,#demo-count,.control-title output{color:var(--bright)}
 .lab-message{color:var(--signal-amber)}
@@ -97,7 +97,7 @@ button:focus-visible,input:focus-visible,.lab button:focus-visible{outline:1px d
 
 /* Narrated mechanism demonstration; all capacity annotations sit outside the material. */
 .lab-dock{grid-template-columns:repeat(3,minmax(0,1fr))}
-.demo-caption{font-size:12px;font-weight:400;color:#aaaaaa;letter-spacing:.02em}
+
 .demo-narration{display:flex;flex-direction:column;gap:5px;min-height:65px;padding:12px 3px 6px;text-align:center;line-height:1.4}
 #demo-step{font-size:15px;font-weight:600;color:#eeeeee}
 
@@ -106,17 +106,17 @@ button:focus-visible,input:focus-visible,.lab button:focus-visible{outline:1px d
 .lab{overflow-anchor:none}
 .lab-top{height:48px;min-height:48px;padding:0 2px 4px}
 .lab-top-actions{height:44px}
-.lab-top .demo-caption{padding:0;min-height:44px;align-items:center;margin-left:auto}
+
 .lab-mode-strip{display:grid;grid-template-columns:minmax(0,1fr);min-height:88px;height:88px;align-items:stretch}
 .lab-mode-strip>.lab-dock,.lab-mode-strip>.demo-narration{grid-area:1/1}
 .lab-mode-strip>.lab-dock{padding:6px 0 8px}
 .lab-mode-strip>.demo-narration{border-top:1px solid var(--faint);padding:6px 3px 8px;min-height:0;justify-content:center}
 .lab-stage{aspect-ratio:360/370;max-height:none;overflow:auto;overflow-anchor:none}
 .lab-stage>svg{width:100%;height:auto}
-.lab-footer{min-height:64px}
+.lab-footer{min-height:0}
 .lab[data-demo=true] .lab-info,.lab[data-demo=true] .lab-meter{display:none}
-.lab[data-demo=true] .lab-footer{display:flex;flex-direction:column;justify-content:center}
-.lab[data-demo=true] .demo-nav{margin:0}
+
+.lab[data-demo=true] 
 @media(max-width:360px){#demo-step{font-size:14px}.lab-mode-strip{height:88px}}
 
 /* Icon-only membrane controls. Cyan denotes a live target; the filled circle denotes a closed passage. */
@@ -138,3 +138,16 @@ button:focus-visible,input:focus-visible,.lab button:focus-visible{outline:1px d
 @keyframes seam-down{0%,25%,100%{transform:translateY(0)}55%,75%{transform:translateY(2px)}}
 
 .lab-stage{overscroll-behavior:contain;min-height:0}.lab-stage>svg{flex:none;max-height:none}.lab-stage .separation-icon{pointer-events:none}
+
+/* A single persistent transport button: play, next, busy, and finish occupy the same slot. */
+.lab-top{gap:4px;justify-content:space-between}
+.lab-top-status{display:flex;flex-direction:column;justify-content:center;min-width:0;gap:1px}
+.lab-top-status #demo-count{font-size:11px;font-weight:400;color:var(--muted);white-space:nowrap}
+.lab-top-actions{flex:0 0 auto;margin-left:auto}
+.lab-top-actions button{flex:0 0 44px}
+.lab-top-actions #demo-explore{width:64px;flex-basis:64px;font-size:11px}
+.lab-top-actions #demo-prev,.lab-top-actions #demo-exit{font-size:22px}
+.lab-top-actions #lab-demo{border-color:var(--bright)}
+#demo-play-label{font-size:13px;font-weight:650}
+#lab-demo[data-busy=true]{opacity:1;color:var(--motion);border-color:var(--motion)}
+.lab[data-demo=true] .lab-footer{display:none}

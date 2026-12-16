@@ -489,7 +489,7 @@ function readout(){
  $("lab-spill").textContent="spill "+volume(sum(s.spill));$("lab-spill").hidden=!sum(s.spill)||!!demo;
  for(const k of Object.keys(ingredients)){const b=$("bag-"+k);if(b){b.textContent=s.pouring?.kind===k?"Stop":s.bags[k]?"Pour flour":"Refill";const parent=b.parentElement;parent?.setAttribute("aria-pressed",String(s.pouring?.kind===k));parent?.setAttribute("aria-label",s.pouring?.kind===k?"Stop pouring "+k:"Pour "+k)}}
  $("lab-undo").disabled=!!demo||!!assembly||!!gateMotion||!!separation||!history.length;$("lab-reset").disabled=!!demo||!!assembly||!!gateMotion||!!separation;
- $("lab-demo").disabled=!!demo||!!assembly||!!gateMotion||!!separation||!!drag||!!bagDrag;
+ $("lab-demo").disabled=!!assembly||!!gateMotion||!!separation||!!drag||!!bagDrag||!!demo?.waiting;
  $("lab-parts").disabled=!!demo||!!assembly||!!gateMotion||!!separation||s.cups.length>=MAX_CUPS;
  syncDemo();
 
@@ -531,20 +531,25 @@ const demoSteps=[
 ];
 function demoBusy(){return !!(assembly||gateMotion||separation||demo?.waiting)}
 function syncDemo(){
- const active=!!demo,busy=demoBusy();
- $("lab-panel").setAttribute("data-demo",String(active));$("lab-heading").textContent=active?"demonstration":"sandbox";$("lab-top-actions").hidden=active;
- $("demo-caption").hidden=!active;$("demo-narration").hidden=!active;$("demo-nav").hidden=!active;$("lab-dock").hidden=active;
- if(!active)return;
- const done=demo.step===demoSteps.length-1&&!busy;
- const step=demoSteps[demo.step];
- $("demo-step").textContent=step.label;
-
+ const active=!!demo,busy=demoBusy(),done=active&&demo.step===demoSteps.length-1&&!busy;
+ $("lab-panel").setAttribute("data-demo",String(active));
+ $("lab-heading").textContent=active?"demo":"sandbox";
+ $("demo-count").hidden=!active;$("demo-narration").hidden=!active;$("lab-dock").hidden=active;
+ $("lab-undo").hidden=active;$("lab-reset").hidden=active;
+ for(const id of ["demo-prev","demo-explore","demo-exit"])$(id).hidden=!active;
+ $("demo-play-icon").hidden=active;$("demo-play-label").hidden=!active;
+ const primary=$("lab-demo");
+ const name=!active?"Play demonstration":busy?"Step in progress":done?"Continue exploring":"Next demonstration step";
+ primary.setAttribute("aria-label",name);primary.setAttribute("title",name);
+ primary.setAttribute("data-busy",String(active&&busy));
+ if(!active){$("demo-play-label").textContent="";return}
+ primary.disabled=busy;
+ $("demo-play-label").textContent=busy?"…":done?"✓":"next";
+ $("demo-step").textContent=demoSteps[demo.step].label;
  $("demo-count").textContent=(demo.step+1)+" / "+demoSteps.length;
  $("demo-prev").disabled=busy||demo.step===0;
- $("demo-next").disabled=busy;
- $("demo-next").textContent=busy?"…":done?"Explore ›":"Next ›";
- $("demo-next").setAttribute("aria-label",done?"Continue exploring":"Next demonstration step");
- $("demo-explore").hidden=done;$("demo-explore").disabled=busy;$("demo-exit").disabled=busy;
+ $("demo-explore").disabled=busy;
+ $("demo-exit").disabled=busy;
 }
 function withStageAnchor(change){
  const stage=$("lab-stage");const before=stage.getBoundingClientRect?.().top;
@@ -576,8 +581,7 @@ function exitDemo(keep){
  else {history=[];palette=false;joining=null}
  say("");render()})
 }
-$("lab-demo").addEventListener("click",enterDemo);
-$("demo-next").addEventListener("click",()=>{if(demo&&!demoBusy()&&demo.step===demoSteps.length-1)exitDemo(true);else advanceDemo()});
+$("lab-demo").addEventListener("click",()=>{if(!demo)enterDemo();else if(!demoBusy()&&demo.step===demoSteps.length-1)exitDemo(true);else advanceDemo()});
 $("demo-prev").addEventListener("click",retreatDemo);
 $("demo-exit").addEventListener("click",()=>exitDemo(false));
 $("demo-explore").addEventListener("click",()=>exitDemo(true));
