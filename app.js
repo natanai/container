@@ -88,7 +88,7 @@ $("close-gate").addEventListener("click",()=>animateGate(100));
 $("gate").addEventListener("click",e=>{if(e.target.closest?.("[data-grip]"))animateGate(position===100?0:100)});
 renderMembrane();
 export function cupHeight(capacity){return Math.max(12,capacity*d.cupView.heightPerCup/4)}
-export function drawCup(root,{cx,top,height,scale=.5,p=0,flour=0,capacity=4,selected=false,id="cup",rotation=0,surface=true,contents=null,moving=false,membraneMoving=false}){
+export function drawCup(root,{cx,top,height,scale=.5,p=0,flour=0,capacity=4,selected=false,id="cup",rotation=0,surface=true,contents=null,moving=false,membraneMoving=false,showCapacity=true}){
  const tilt=d.cupView.tilt,r=d.radius*scale,e=r*Math.cos(tilt),bottom=top+height,angle=d.cupView.orientation+rotation;
  const wall="#aaaaaa",outline=moving?"var(--motion)":selected?"var(--focus)":wall;
  if(moving)root=add(root,"g",{class:"motion-part"});
@@ -122,7 +122,7 @@ export function drawCup(root,{cx,top,height,scale=.5,p=0,flour=0,capacity=4,sele
  }
  const n=capacity%4===0?String(capacity/4):({1:"¼",2:"½",3:"¾"}[capacity]||String(capacity/4));
  const a=rad(90+rotation),[lx]=projectSide(a,top);
- if(Math.sin(a)>.1)label(root,lx,top+height*.5+3,n,{"text-anchor":"middle","font-size":Math.min(13,Math.max(9,height*.48)),fill:flour>0?"#494949":"#d7d7d7",opacity:Math.min(1,Math.sin(a)*1.5)});
+ if(showCapacity&&Math.sin(a)>.1)label(root,lx,top+height*.5+3,n,{"text-anchor":"middle","font-size":Math.min(13,Math.max(9,height*.48)),fill:flour>0?"#494949":"#d7d7d7",opacity:Math.min(1,Math.sin(a)*1.5)});
  // A fine circumferential witness mark visibly moves during twist.
  const witness=rad(angle+110);
  if(Math.sin(witness)>0){const [x,y]=projectSide(witness,top);line(root,"M"+x+" "+(y-1)+" v4","#dddddd",1.5)}
@@ -151,7 +151,8 @@ function stack(){
  for(let i=heights.length-1;i>=0;i--){layout.unshift({i,top:bottom-heights[i],height:heights[i]});bottom-=heights[i]+gap+seam}
  for(const m of layout){
   const rotation=lockOrientation(turn,heights.length-1-m.i);
-  drawCup(root,{cx,top:m.top,height:m.height,scale,p:0,capacity:d.stack.exampleVolumes[m.i]*4,id:"stack-"+m.i,rotation,moving:stackMoving&&m.i<heights.length-1});
+  drawCup(root,{cx,top:m.top,height:m.height,scale,p:0,capacity:d.stack.exampleVolumes[m.i]*4,id:"stack-"+m.i,rotation,moving:stackMoving&&m.i<heights.length-1,showCapacity:false});
+  const ly=m.top+m.height/2,edge=cx-d.radius*scale;line(root,"M"+(edge-3)+" "+ly+" H"+(edge-16),"#777777",.8);label(root,edge-22,ly+4,d.stack.exampleVolumes[m.i]===.5?"½ cup":d.stack.exampleVolumes[m.i]+" cup"+(d.stack.exampleVolumes[m.i]===1?"":"s"),{"text-anchor":"end","font-size":12,fill:"#eeeeee"});
   if(m.i<heights.length-1&&gap>16){const y=m.top+m.height+seam+gap*.5;line(root,"M170 "+(y-4)+" v9 m-4 -4 l4 4 4 -4",stackMoving?"var(--motion)":"#aaaaaa",1.3)}
  }
  if(q>=.66&&q<1)rotationArrow(root,cx,layout[1].top,d.outerRadius*scale+11,22,false,stackMoving);

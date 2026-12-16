@@ -8,9 +8,9 @@ export const amount=c=>c.layers.reduce((n,l)=>n+l.amount,0);
 export const groupOf=(s,id)=>s.groups.find(g=>g.ids.includes(id));
 export const cupOf=(s,id)=>s.cups.find(c=>c.id===id);
 export const inventory=()=>({flour:0});
-export function fresh(){
- const s={cups:[],groups:[],nextId:1,nextGroup:1,selected:null,ingredient:"flour",bags:{flour:8000},added:inventory(),bowl:inventory(),spill:inventory(),bowlGroup:null,pouring:null,flows:[]};
- addCup(s,1000);
+export function fresh(capacity=1000){
+ const s={cups:[],groups:[],nextId:1,nextGroup:1,selected:null,ingredient:"flour",bags:{flour:8000},added:inventory(),released:inventory(),spill:inventory(),pouring:null,flows:[]};
+ addCup(s,capacity);
  s.selected=s.cups[0].id;return s;
 }
 export function addCup(s,capacity){
@@ -28,7 +28,7 @@ function take(c,n){
  return out
 }
 function send(s,g,source,dest,n){
- const moved=take(source,n);for(const l of moved){if(dest)push(dest,l);else (s.bowlGroup===g.id?s.bowl:s.spill)[l.kind]+=l.amount;
+ const moved=take(source,n);for(const l of moved){if(dest)push(dest,l);else s.released[l.kind]+=l.amount;
  s.flows.push({from:source.id,to:dest?.id||null,group:g.id,kind:l.kind,amount:l.amount})}
 }
 // Flow is local and incremental: material cannot cross closed membranes or a base lid.
@@ -74,8 +74,7 @@ export function split(s,groupId,index){
  const g=s.groups.find(g=>g.id===groupId);if(!g||index<=0||index>=g.ids.length)return false;
  const lower={id:s.nextGroup++,ids:g.ids.splice(index),base:g.base,top:false};g.base=false;
  s.groups.splice(s.groups.indexOf(g)+1,0,lower);
- // Bowl stays beneath the lower section; a bag continues above the upper section.
- if(s.bowlGroup===g.id)s.bowlGroup=lower.id;
+ // A bag continues above the upper section.
  return true
 }
 export function canJoin(s,upper,lower){
@@ -85,13 +84,12 @@ export function join(s,upperId,lowerId){
  const u=s.groups.find(g=>g.id===upperId),l=s.groups.find(g=>g.id===lowerId);
  if(!canJoin(s,u,l))return false;
  const base=l.base;u.ids.push(...l.ids);u.base=base;s.groups.splice(s.groups.indexOf(l),1);
- if(s.bowlGroup===l.id)s.bowlGroup=u.id;else if(s.bowlGroup===u.id)s.bowlGroup=null;
  if(s.pouring?.group===l.id)s.pouring=null;
  return true
 }
 export function removeCup(s,id){
  const c=cupOf(s,id),g=groupOf(s,id);if(!c||amount(c)||g.ids.length!==1||g.base||g.top)return false;
- s.groups=s.groups.filter(x=>x!==g);s.cups=s.cups.filter(x=>x!==c);if(s.bowlGroup===g.id)s.bowlGroup=null;if(s.pouring?.group===g.id)s.pouring=null;s.selected=s.cups[0]?.id??null;return true
+ s.groups=s.groups.filter(x=>x!==g);s.cups=s.cups.filter(x=>x!==c);if(s.pouring?.group===g.id)s.pouring=null;s.selected=s.cups[0]?.id??null;return true
 }
 export function totals(s){
  const out=inventory();for(const c of s.cups)for(const l of c.layers)out[l.kind]+=l.amount;
@@ -99,7 +97,7 @@ export function totals(s){
 }
 export function valid(s){
  const t=totals(s),ids=s.groups.flatMap(g=>g.ids);
- return ids.length===s.cups.length&&new Set(ids).size===ids.length&&s.cups.every(c=>ids.includes(c.id)&&amount(c)<=c.capacity&&c.layers.every(l=>l.amount>0&&Number.isInteger(l.amount)))&&Object.keys(ingredients).every(k=>t[k]+s.bowl[k]+s.spill[k]===s.added[k]&&s.bags[k]>=0)
+ return ids.length===s.cups.length&&new Set(ids).size===ids.length&&s.cups.every(c=>ids.includes(c.id)&&amount(c)<=c.capacity&&c.layers.every(l=>l.amount>0&&Number.isInteger(l.amount)))&&Object.keys(ingredients).every(k=>t[k]+s.released[k]+s.spill[k]===s.added[k]&&s.bags[k]>=0)
 }
 export function volume(n){const whole=Math.floor(n/UNIT),fraction=n%UNIT;const f={0:"",250:"¼",500:"½",750:"¾"}[fraction];return f!==undefined?(whole?whole+(f?" ":""):"")+f||"0":(n/UNIT).toFixed(2).replace(/0$/,"").replace(/\.$/,"")}
 

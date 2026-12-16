@@ -46,33 +46,31 @@ function bagArt(root,kind,x=0,y=0,scale=1,angle=0,moving=angle!==0){
  label(g,0,6,"F",{fill:"#eeeeee","font-size":10,"font-weight":650});
  return g
 }
-function bowlArt(root,x,y,scale,fill,contents){
- const w=52*scale,h=13*scale;
- svg(root,"path",{d:"M"+(x-w)+" "+y+" Q"+x+" "+(y+h*1.2)+" "+(x+w)+" "+y+" Q"+(x+w*.8)+" "+(y+h*2.6)+" "+x+" "+(y+h*2.7)+" Q"+(x-w*.8)+" "+(y+h*2.6)+" "+(x-w)+" "+y+"Z",fill:"#727272",stroke:"#bebebe","stroke-width":1});
- svg(root,"ellipse",{cx:x,cy:y,rx:w,ry:h,fill:fill?"#d1d1d1":"#1b1b1b",stroke:"#bebebe"});
- if(fill){const main=Object.keys(contents).sort((a,b)=>contents[b]-contents[a])[0];svg(root,"ellipse",{cx:x,cy:y+2,rx:w*.82,ry:h*.73,fill:ingredients[main].surface})}
-}
 function hit(root,attrs,fn,description){
  const rect=svg(root,"rect",{...attrs,fill:"transparent",class:"lab-hit",tabindex:0,role:"button","aria-label":description});
  rect.addEventListener("click",fn);rect.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();fn()}});return rect
 }
 // Status and actuator are the same visible control; draw last so adjacent cups cannot hide it.
 function gateControl(root,{id,cx,cy,cell,sc,pos,moving=false,groupId,index,hasLower}){
- const closed=pos===100,open=pos===0,w=cell<200?49:64,h=38;
+ const closed=pos===100,open=pos===0,w=cell<200?49:64,h=32;
  const x=cx+design.outerRadius*sc+4,y=cy-h/2;
  const color=moving?"var(--motion)":"#e5e5e5";
  const bg=closed?"#181818":"#000000";
  const name=closed?"closed":open?"open":"moving";
+ if(demo){
+  svg(root,"circle",{cx:x+5,cy,r:3.4,fill:closed?color:"none",stroke:color,"stroke-width":1.2});
+  label(root,x+13,cy+3.5,name,{"text-anchor":"start","font-size":10.5,fill:color});return
+ }
  const hitWidth=w;
  const b=hit(root,{x,y,width:hitWidth,height:h,rx:0,"data-cup":id,"data-gate":id},()=>membrane(id),(closed?"Open":"Close")+" "+volume(cupOf(s,id).capacity)+" cup membrane");
  b.setAttribute("fill",bg);b.setAttribute("stroke",moving?"var(--motion)":"#777777");b.setAttribute("stroke-width",".8");b.setAttribute("aria-pressed",String(closed));b.setAttribute("class","lab-hit gate-control");
  svg(root,"circle",{cx:x+8,cy:cy,r:3.4,fill:closed?color:"none",stroke:color,"stroke-width":1.2,"pointer-events":"none"});
  label(root,x+(w+7)/2,cy+3.4,name,{"font-size":cell<200?9.1:10.5,"font-weight":550,fill:color,"pointer-events":"none"});
  if(hasLower){
-  const xx=Math.max(2,cx-design.outerRadius*sc-27),ww=25;
-  const detach=hit(root,{x:xx,y,width:ww,height:h,rx:0,"data-detach":groupId,"data-index":index},()=>{if(!suppressCupClick)mutate(()=>split(s,groupId,index))},"Detach cups at this seam");
+  const xx=Math.max(2,cx-design.outerRadius*sc-27),ww=25,sy=cy-11;
+  const detach=hit(root,{x:xx,y:sy,width:ww,height:22,rx:0,"data-detach":groupId,"data-index":index},()=>{if(!suppressCupClick)mutate(()=>split(s,groupId,index))},"Detach cups at this seam");
   detach.setAttribute("fill","#0f0f0f");detach.setAttribute("stroke","#717171");detach.setAttribute("class","lab-hit seam-control");
-  svg(root,"path",{d:"M"+(xx+11.5)+" "+(cy-4)+" v-7 m-4 4 l4 -4 4 4 M"+(xx+11.5)+" "+(cy+4)+" v7 m-4 -4 l4 4 4 -4",stroke:"#cdcdcd",fill:"none","stroke-width":1.25,"stroke-linecap":"round","stroke-linejoin":"round","pointer-events":"none"});
+  svg(root,"path",{d:"M"+(xx+11.5)+" "+(cy-4)+" v-5 m-3 3 l3 -3 3 3 M"+(xx+11.5)+" "+(cy+4)+" v5 m-3 -3 l3 3 3 -3",stroke:"#cdcdcd",fill:"none","stroke-width":1.25,"stroke-linecap":"round","stroke-linejoin":"round","pointer-events":"none"});
  }
 }
 function accessoryAction(groupId,kind){
@@ -81,26 +79,26 @@ function accessoryAction(groupId,kind){
   if(!g.ids.includes(s.selected))s.selected=g.ids.at(-1);
   if(kind==="top"){g.top=!g.top;if(g.top&&s.pouring?.group===g.id)s.pouring=null}
   else if(kind==="base")g.base=!g.base;
-  else if(kind==="bowl")s.bowlGroup=s.bowlGroup===g.id?null:g.id;
+ 
  });
 }
 function sceneAccessory(root,g,kind,x,y,w,h){
  if(demo)return;
- hit(root,{x:x-w/2,y:y-h/2,width:w,height:h,rx:0,"data-accessory":kind,"data-group":g.id},()=>{if(!suppressCupClick)accessoryAction(g.id,kind)},"Remove "+(kind==="bowl"?"bowl":kind+" lid"));
+ hit(root,{x:x-w/2,y:y-h/2,width:w,height:h,rx:0,"data-accessory":kind,"data-group":g.id},()=>{if(!suppressCupClick)accessoryAction(g.id,kind)},"Remove "+(kind+" lid"));
 }
 function scene(){
  const root=$("lab-scene");root.replaceChildren();sceneLayout=[];const n=s.groups.length;
  if(!n){root.setAttribute("viewBox","0 0 360 250");label(root,180,125,"+");return}
  // A bench with independent stacks. Keep equal diameters/heights at any given zoom.
- const cols=Math.min(n,2),cell=360/cols,sc=n===1?.82:.43;
- const seam=design.cupView.seam*sc,hr=c=>Math.max(36,cupHeight(c.capacity/250)*sc);
+ const cols=Math.min(n,2),cell=360/cols,sc=n===1?.82:.39;
+ const seam=design.cupView.seam*sc,hr=c=>Math.max(44,cupHeight(c.capacity/250)*sc);
  const gh=g=>g.ids.reduce((v,id)=>v+hr(cupOf(s,id)),0)+Math.max(0,g.ids.length-1)*seam;
- const layout=new Map(),controls=[];let rowY=0;
+ const layout=new Map(),controls=[],capacities=[];let rowY=0;
  for(let start=0;start<n;start+=cols){
   const row=s.groups.slice(start,start+cols),rowH=Math.max(...row.map(gh)),baseline=rowY+Math.max(70,58+rowH);
   let rowBottom=baseline+30;
   for(let j=0;j<row.length;j++){
-   const g=row[j],offset=(360-cell*row.length)/2,cx=offset+cell*(j+.5)-18,top0=baseline-gh(g);let top=top0;
+   const g=row[j],offset=(360-cell*row.length)/2,cx=offset+cell*(j+.5)-(n===1?18:8),top0=baseline-gh(g);let top=top0;
    sceneLayout.push({id:g.id,cx,top:top0,bottom:baseline,sc,cell});
    const selectedGroup=group()?.id===g.id;
    
@@ -119,47 +117,50 @@ function scene(){
     // Approach the entry angle before seating; the lock turn ends at the lower cup’s orientation.
     const entry=moving?lockOrientation(0,1,assembly.targetRotation):c.rotation;
     const rotation=moving?(progress<.26?c.rotation+(entry-c.rotation)*seating:lockOrientation(turning,1,assembly.targetRotation)):c.rotation;
-    drawCup(root,{cx,top:y,height:h,scale:sc,p:pos,flour:amount(c)/250,capacity:c.capacity/250,contents:c.layers.map(l=>({amount:l.amount/250,...ingredients[l.kind]})),selected:s.selected===id&&s.groups.length>1,id:"lab-"+id,rotation,surface:!prev||prev.closed||!amount(prev),moving:cupMoving,membraneMoving});
+    drawCup(root,{cx,top:y,height:h,scale:sc,p:pos,flour:amount(c)/250,capacity:c.capacity/250,contents:c.layers.map(l=>({amount:l.amount/250,...ingredients[l.kind]})),selected:s.selected===id&&s.groups.length>1,id:(demo?"demo-":"lab-")+id,rotation,showCapacity:false,surface:!prev||prev.closed||!amount(prev),moving:cupMoving,membraneMoving});
     // Canonical renderer works in quarter-cup visual units, while quantities remain thousandths.
     if(assembly?.gate===id&&progress>=.26&&progress<.59){const rr=design.outerRadius*sc+8,ey=rr*.24;svg(root,"path",{d:"M"+(cx-rr)+" "+(y+h)+" A"+rr+" "+ey+" 0 0 0 "+(cx+rr*.82)+" "+(y+h+ey*.6)+" l-8 1 m8 -1 l-3 7",stroke:"var(--motion)","stroke-width":1.8,fill:"none","pointer-events":"none"})}
     // Minimum tap target; actual gate has its own compact hit region.
-    hit(root,{x:cx-design.radius*sc,y:top,width:design.radius*sc*2,height:Math.max(5,h-5),"data-cup":id,"data-body":id},()=>select(id),volume(c.capacity)+" cup, "+volume(amount(c))+" filled");
+    if(!demo)hit(root,{x:cx-design.radius*sc,y:top,width:design.radius*sc*2,height:Math.max(5,h-5),"data-cup":id,"data-body":id},()=>select(id),volume(c.capacity)+" cup, "+volume(amount(c))+" filled");
+    capacities.push({cx,cy:y+h/2,sc,cell,capacity:c.capacity,moving:cupMoving});
     controls.push({id,cx,cy:y+h,cell,sc,pos,moving:cupMoving||membraneMoving,groupId:g.id,index:i+1,hasLower:i<g.ids.length-1});
     top+=h+seam;
    }
    const rimRadius=design.outerRadius*sc,ellipseDepth=rimRadius*Math.cos(design.cupView.tilt),rimDepth=design.rimDepth*sc*Math.sin(design.cupView.tilt);
    if(g.top){const y=top0-4;drawLid(root,{cx,cy:y,scale:sc});sceneAccessory(root,g,"top",cx,y-ellipseDepth*.5,rimRadius*1.8,Math.max(18,ellipseDepth))}
-   // Reserve physical space for the front of the ring, the base lid and the bowl. None shares the cup's status label.
+   // Keep an unobstructed fall zone below the mechanism, with no catch vessel.
    let bottomY=baseline+ellipseDepth+rimDepth;
    if(g.base){const y=baseline+rimDepth+7;sceneAccessory(root,g,"base",cx,y+ellipseDepth*.6,rimRadius*1.8,Math.max(17,ellipseDepth*.8));bottomY=Math.max(bottomY,y+ellipseDepth+4)}
-   let drainY=bottomY+14;
-   if(s.bowlGroup===g.id){
-    const bowlScale=sc*1.45,y=bottomY+19;
-    bowlArt(root,cx,y,bowlScale,sum(s.bowl),s.bowl);
-    sceneAccessory(root,g,"bowl",cx,y+7,bowlScale*98,bowlScale*31);
-    drainY=y;bottomY=y+13*bowlScale*2.7;
-   }
+   const drainY=bottomY+48;
+   bottomY=drainY;
    const last=layout.get(g.ids.at(-1));if(last)last.drainY=drainY;
    const fill=g.ids.reduce((v,id)=>v+amount(cupOf(s,id)),0),cap=g.ids.reduce((v,id)=>v+cupOf(s,id).capacity,0);
    const captionY=bottomY+16;
-   label(root,cx,captionY,volume(fill)+" / "+volume(cap)+" cup",{"font-size":11,fill:selectedGroup?"#e5e5e5":"#afafaf","font-weight":selectedGroup?600:400});
-   if(selectedGroup&&s.groups.length>1)svg(root,"path",{d:"M"+(cx-12)+" "+(captionY+5)+" h24",stroke:"var(--focus)","stroke-width":1.4,"pointer-events":"none"});
+   if(!demo)label(root,cx,captionY,volume(fill)+" / "+volume(cap)+" cup",{"font-size":11,fill:selectedGroup?"#e5e5e5":"#afafaf","font-weight":selectedGroup?600:400});
+   if(!demo&&selectedGroup&&s.groups.length>1)svg(root,"path",{d:"M"+(cx-12)+" "+(captionY+5)+" h24",stroke:"var(--focus)","stroke-width":1.4,"pointer-events":"none"});
    rowBottom=Math.max(rowBottom,captionY+12);
-   if(s.pouring?.group===g.id){bagArt(root,s.pouring.kind,cx+Math.min(cell*.26,45),top0-30,.72,-42,!assembly&&!gateMotion);hit(root,{x:cx+Math.min(cell*.26,45)-20,y:top0-48,width:40,height:40},()=>{if(!demo){s.pouring=null;render()}},"Stop pouring")}
+   if(s.pouring?.group===g.id){bagArt(root,s.pouring.kind,cx+Math.min(cell*.26,45),top0-30,.72,-42,!assembly&&!gateMotion);if(!demo)hit(root,{x:cx+Math.min(cell*.26,45)-20,y:top0-48,width:40,height:40},()=>{if(!demo){s.pouring=null;render()}},"Stop pouring")}
   }
   rowY=rowBottom+8;
  }
- root.setAttribute("viewBox","0 0 360 "+Math.max(190,rowY));
+ root.setAttribute("viewBox","0 0 360 "+Math.max(demo?310:190,rowY));
+ for(const c of capacities){
+  const edge=c.cx-design.radius*c.sc,outer=c.cx-design.outerRadius*c.sc;
+  const x=outer-5,y=c.cy,color=c.moving?"var(--motion)":"#eeeeee";
+  svg(root,"path",{d:"M"+(edge-2)+" "+y+" H"+(x+2),stroke:"#777777","stroke-width":.7,"pointer-events":"none"});
+  const text=volume(c.capacity)+(c.cell>=200?(c.capacity>1000?" cups":" cup"):"");
+  label(root,x-2,y+4,text,{"text-anchor":"end","font-size":c.cell>=200?12:11.5,"font-weight":600,fill:color,"pointer-events":"none"});
+ }
  for(const control of controls)gateControl(root,control);
  if(drag?.target)drawSnapGuide(root,drag.target);
  for(const f of assembly||gateMotion?[]:s.flows){
   const to=layout.get(f.to),from=layout.get(f.from);
   const p=to||from;if(!p)continue;
   const y1=from?from.bottom:to.top-29,y2=to?to.top+Math.min(8,(to.bottom-to.top)*.3):(from.drainY||from.bottom+25);
-  const count=Math.min(10,Math.max(3,Math.ceil(f.amount/20))),material=ingredients[f.kind];
+  const count=f.to?Math.min(12,Math.max(3,Math.ceil(f.amount/15))):Math.min(32,Math.max(8,Math.ceil(f.amount/4))),material=ingredients[f.kind];
   for(let i=0;i<count;i++){
    const q=((i*17+frame*29)%100)/100;
-   svg(root,"circle",{cx:p.cx+((i*19)%9-4)*Math.max(.55,p.sc),cy:y1+(y2-y1)*q,r:material.grain*.8,fill:"var(--motion)",opacity:.95,class:"lab-flow"});
+   svg(root,"circle",{cx:p.cx+((i*19)%17-8)*Math.max(.55,p.sc)*(f.to?1:1+q),cy:y1+(y2-y1)*q,r:material.grain*.8,fill:"var(--motion)",opacity:f.to?.95:Math.max(.08,1-q*q),class:"lab-flow"});
   }
  }
 }
@@ -263,7 +264,7 @@ function ghostFor(d){
  ghost.style.width=Math.min(156,Math.max(112,$("lab-scene").getBoundingClientRect().width*.42))+"px";
  let top=23;
  cups.forEach((c,i)=>{
-  drawCup(icon,{cx:75,top,height:heights[i],scale,p:c.closed?100:0,capacity:c.capacity/250,flour:amount(c)/250,contents:c.layers.map(l=>({amount:l.amount/250,...ingredients[l.kind]})),rotation:c.rotation,id:"drag-"+i,moving:true});
+  drawCup(icon,{cx:75,top,height:heights[i],scale,p:c.closed?100:0,capacity:c.capacity/250,flour:amount(c)/250,contents:c.layers.map(l=>({amount:l.amount/250,...ingredients[l.kind]})),rotation:c.rotation,id:"drag-"+i,moving:true,showCapacity:false});
   top+=heights[i]+seam;
  });
  document.body.append(ghost);return ghost
@@ -351,7 +352,7 @@ function renderShelf(){
   b.className="lab-size";
   const preview=svg(b,"svg",{viewBox:"0 0 72 80","aria-hidden":"true"});
   const sc=.27,h=cupHeight(capacity/250)*sc;
-  drawCup(preview,{cx:36,top:55-h,height:h,scale:sc,p:100,capacity:capacity/250,id:"shelf-"+capacity});
+  drawCup(preview,{cx:36,top:55-h,height:h,scale:sc,p:100,capacity:capacity/250,id:"shelf-"+capacity,showCapacity:false});
   const name=document.createElement("span");name.textContent=volume(capacity);b.append(name);
   b.addEventListener("pointerdown",e=>startDrag(e,{capacity},b));
   b.addEventListener("pointermove",moveDrag);b.addEventListener("pointerup",endDrag);b.addEventListener("pointercancel",endDrag);b.addEventListener("lostpointercapture",endDrag);
@@ -383,8 +384,7 @@ function renderAccessories(){
  const el=$("lab-accessories");el.replaceChildren();const g=group();if(!g)return;
  const defs=[
   {name:"Top lid",on:g.top,draw:(r)=>drawLid(r,{cx:34,cy:20,scale:.25}),act:()=>{g.top=!g.top;if(s.pouring?.group===g.id&&g.top)s.pouring=null}},
-  {name:"Base lid",on:g.base,draw:(r)=>drawLid(r,{cx:34,cy:20,scale:.25}),act:()=>{g.base=!g.base}},
-  {name:"Bowl",on:s.bowlGroup===g.id,draw:(r)=>bowlArt(r,34,13,.43,sum(s.bowl),s.bowl),act:()=>{s.bowlGroup=s.bowlGroup===g.id?null:g.id}}
+  {name:"Base lid",on:g.base,draw:(r)=>drawLid(r,{cx:34,cy:20,scale:.25}),act:()=>{g.base=!g.base}}
  ];
  for(const item of defs){
   const b=button(el,"",()=>mutate(item.act),{pressed:item.on,disabled:!!demo||!!assembly||!!gateMotion,aria:(item.on?"Remove ":"Place ")+item.name});
@@ -397,9 +397,9 @@ function readout(){
  const c=selected(),g=group();
  $("lab-selection").textContent=c?volume(c.capacity)+" cup · membrane "+(c.closed?"closed":"open"):"No cup selected";
  $("lab-volume").textContent=c?volume(amount(c))+" cup inside":"";
- $("lab-contained").textContent="in cups "+volume(sum(totals(s)));
- $("lab-caught").textContent="bowl "+volume(sum(s.bowl));$("lab-caught").hidden=!sum(s.bowl)&&s.bowlGroup===null;
- $("lab-spill").textContent="spill "+volume(sum(s.spill));$("lab-spill").hidden=!sum(s.spill);
+ $("lab-contained").textContent="in cups "+volume(sum(totals(s)));$("lab-contained").hidden=!!demo;
+ $("lab-released").textContent=volume(sum(s.released))+" cup"+(sum(s.released)>1000?"s":"")+" released";$("lab-released").hidden=!sum(s.released)||!!demo;
+ $("lab-spill").textContent="spill "+volume(sum(s.spill));$("lab-spill").hidden=!sum(s.spill)||!!demo;
  for(const k of Object.keys(ingredients)){const b=$("bag-"+k);if(b){b.textContent=s.pouring?.kind===k?"Stop":s.bags[k]?"Pour flour":"Refill";const parent=b.parentElement;parent?.setAttribute("aria-pressed",String(s.pouring?.kind===k));parent?.setAttribute("aria-label",s.pouring?.kind===k?"Stop pouring "+k:"Pour "+k)}}
  $("lab-undo").disabled=!!demo||!!assembly||!!gateMotion||!history.length;$("lab-reset").disabled=!!demo||!!assembly||!!gateMotion;
  $("lab-demo").disabled=!!demo||!!assembly||!!gateMotion||!!drag||!!bagDrag;
@@ -428,28 +428,33 @@ function animateMembrane(id,closed){
  requestAnimationFrame(advance)
 }
 const demoSteps=[
- {label:"Build a flour bin",run:()=>{}},
- {label:"Add ¼ cup",run:()=>tapSize(250)},
- {label:"Add ½ cup",run:()=>tapSize(500)},
- {label:"Fill with flour",run:()=>{demo.waiting=true;startPour(groupOf(s,1),"flour")}},
- {label:"Seal above ¼ cup",run:()=>animateMembrane(3,true)},
- {label:"Seal ¼ cup",run:()=>animateMembrane(2,true)},
- {label:"Detach upper cup",run:()=>{split(s,groupOf(s,3).id,1);s.selected=2;render()}},
- {label:"Detach ¼ cup",run:()=>{split(s,groupOf(s,2).id,1);s.selected=2;render()}},
- {label:"Place bowl",run:()=>{s.bowlGroup=groupOf(s,2).id;render()}},
- {label:"Release ¼ cup",run:()=>{demo.waiting=true;animateMembrane(2,false)}}
+ {label:"Build your storage.",detail:"Start with a ½-cup module.",run:()=>{}},
+ {label:"Add a ¼-cup module.",detail:"Choose the measurements you use.",run:()=>tapSize(250)},
+ {label:"Add a 2-cup reservoir.",detail:"The locked cups form one container.",run:()=>tapSize(2000)},
+ {label:"Fill with flour.",detail:"Open membranes let flour fill the whole stack.",run:()=>{demo.waiting=true;startPour(groupOf(s,1),"flour")}},
+ {label:"Measure ¾ cup.",detail:"Seal above the two lower modules.",run:()=>animateMembrane(3,true)},
+ {label:"Dispense without disassembling.",detail:"Open the bottom to release ¾ cup.",settled:"¾ cup released.",run:()=>{demo.waiting=true;animateMembrane(1,false)}},
+ {label:"Close the bottom.",detail:"The measuring space is ready to refill.",run:()=>animateMembrane(1,true)},
+ {label:"Refill from above.",detail:"Open the reservoir membrane. Flour fills the lower cups again.",run:()=>{demo.waiting=true;animateMembrane(3,false)}},
+ {label:"Seal above the middle cup.",detail:"Keep the remaining flour in the reservoir.",run:()=>animateMembrane(3,true)},
+ {label:"Isolate ¼ cup.",detail:"Close its bottom to retain the measured portion.",run:()=>animateMembrane(2,true)},
+ {label:"Unlock the upper section.",detail:"The reservoir stays sealed.",run:()=>{split(s,groupOf(s,3).id,1);s.selected=2;render()}},
+ {label:"Remove the ¼-cup portion.",detail:"A measured cup, ready to use.",run:()=>{split(s,groupOf(s,2).id,1);s.selected=2;render()}},
+ {label:"Reassemble.",detail:"Lock the reservoir back onto the base.",settled:"The remaining flour stays in storage.",run:()=>startAssembly(groupOf(s,3).id,groupOf(s,1).id)}
 ];
 function demoBusy(){return !!(assembly||gateMotion||demo?.waiting)}
 function syncDemo(){
  const active=!!demo,busy=demoBusy();
- $("demo-caption").hidden=!active;$("demo-nav").hidden=!active;$("lab-dock").hidden=active;
+ $("demo-caption").hidden=!active;$("demo-narration").hidden=!active;$("demo-nav").hidden=!active;$("lab-dock").hidden=active;
  if(!active)return;
  const done=demo.step===demoSteps.length-1&&!busy;
- $("demo-step").textContent=done?"¼ cup measured":demoSteps[demo.step].label;
+ const step=demoSteps[demo.step];
+ $("demo-step").textContent=step.label;
+ $("demo-detail").textContent=!busy&&step.settled?step.settled:step.detail;
  $("demo-count").textContent=(demo.step+1)+" / "+demoSteps.length;
  $("demo-prev").disabled=busy||demo.step===0;
  $("demo-next").disabled=busy;
- $("demo-next").textContent=busy?(assembly?"Stacking…":gateMotion?"Moving membrane…":"Flour flowing…"):done?"Explore ›":"Next ›";
+ $("demo-next").textContent=busy?"…":done?"Explore ›":"Next ›";
  $("demo-next").setAttribute("aria-label",done?"Continue exploring":"Next demonstration step");
  $("demo-explore").hidden=done;$("demo-explore").disabled=busy;$("demo-exit").disabled=busy;
 }
@@ -457,7 +462,7 @@ function enterDemo(){
  if(demo||assembly||gateMotion||drag||bagDrag)return;
  const previous={s:clone(s),history:history.slice(),palette,joining};
  previous.s.pouring=null;previous.s.flows=[];
- demo={previous,step:0,snapshots:[],waiting:false,acting:false};s=fresh();history=[];joining=null;palette=false;say("");render()
+ demo={previous,step:0,snapshots:[],waiting:false,acting:false};s=fresh(500);history=[];joining=null;palette=false;say("");render()
 }
 function advanceDemo(){
  if(!demo||demoBusy()||demo.step>=demoSteps.length-1)return;
