@@ -537,14 +537,18 @@ function syncDemo(){
  $("demo-count").hidden=!active;$("demo-narration").hidden=!active;$("lab-dock").hidden=active;
  $("lab-undo").hidden=active;$("lab-reset").hidden=active;
  for(const id of ["demo-prev","demo-explore","demo-exit"])$(id).hidden=!active;
- $("demo-play-icon").hidden=active;$("demo-play-label").hidden=!active;
  const primary=$("lab-demo");
  const name=!active?"Play demonstration":busy?"Step in progress":done?"Continue exploring":"Next demonstration step";
  primary.setAttribute("aria-label",name);primary.setAttribute("title",name);
  primary.setAttribute("data-busy",String(active&&busy));
- if(!active){$("demo-play-label").textContent="";return}
+ // One SVG path, no competing text or SVG hidden-state behavior on Safari.
+ const shape=$("demo-play-shape");
+ shape.setAttribute("d",!active?"M8 5l12 7-12 7z":busy?"M4 10.5h3v3H4z M10.5 10.5h3v3h-3z M17 10.5h3v3h-3z":done?"M4 12l5 5L20 6": "M6 5l10 7-10 7z M17 5h2v14h-2z");
+ shape.setAttribute("fill",done?"none":"currentColor");
+ shape.setAttribute("stroke",done?"currentColor":"none");
+ shape.setAttribute("stroke-width","2");
+ if(!active)return;
  primary.disabled=busy;
- $("demo-play-label").textContent=busy?"…":done?"✓":"next";
  $("demo-step").textContent=demoSteps[demo.step].label;
  $("demo-count").textContent=(demo.step+1)+" / "+demoSteps.length;
  $("demo-prev").disabled=busy||demo.step===0;

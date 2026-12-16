@@ -113,3 +113,5 @@ Use the animated membrane closure percentage as the flow aperture, rather than f
 ## Persistent playback transport
 
 The same physical UI button in the upper-right corner starts the demonstration, advances each operation, indicates busy motion, and finishes into free exploration. Previous, explore, and exit are adjacent in the same header during playback. Step progress shares the left header label. No playback controls remain beneath the scene, and the header height and primary button position are unchanged across modes. The scene and simulation are unaffected.
+
+The persistent playback button uses one centered SVG glyph, changing from play to next-step, red waiting dots, or a completion check. No text is stacked beneath the icon, and its 44px touch target remains fixed. Accessible action names and tooltips remain intact.

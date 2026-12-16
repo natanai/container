@@ -116,7 +116,6 @@ button:focus-visible,input:focus-visible,.lab button:focus-visible{outline:1px d
 .lab-footer{min-height:0}
 .lab[data-demo=true] .lab-info,.lab[data-demo=true] .lab-meter{display:none}
 
-.lab[data-demo=true] 
 @media(max-width:360px){#demo-step{font-size:14px}.lab-mode-strip{height:88px}}
 
 /* Icon-only membrane controls. Cyan denotes a live target; the filled circle denotes a closed passage. */
@@ -148,6 +147,9 @@ button:focus-visible,input:focus-visible,.lab button:focus-visible{outline:1px d
 .lab-top-actions #demo-explore{width:64px;flex-basis:64px;font-size:11px}
 .lab-top-actions #demo-prev,.lab-top-actions #demo-exit{font-size:22px}
 .lab-top-actions #lab-demo{border-color:var(--bright)}
-#demo-play-label{font-size:13px;font-weight:650}
 #lab-demo[data-busy=true]{opacity:1;color:var(--motion);border-color:var(--motion)}
 .lab[data-demo=true] .lab-footer{display:none}
+
+/* One centered transport glyph in the same 44px hit target, on every step. */
+.lab-top-actions #lab-demo{display:grid;place-items:center;padding:0;overflow:hidden;line-height:1}
+#demo-play-icon{display:block;width:22px;height:22px;margin:0;flex:none}
