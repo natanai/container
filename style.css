@@ -126,7 +126,7 @@ button:focus-visible,input:focus-visible,.lab button:focus-visible{outline:1px d
 .state-action[aria-pressed=true] .closed-symbol{background:var(--bright)}
 .live-grip-hit{cursor:pointer;touch-action:manipulation}
 .lab-stage .gate-control:hover,.lab-stage .seam-control:hover{stroke:var(--focus)}
-.separation-still{display:none}
-@media(prefers-reduced-motion:reduce){.separation-gif{display:none}.separation-still{display:inline}}
 .lab-mode-strip>.demo-narration{justify-content:center}
 .lab[data-demo=true] .lab-message{display:none}
+
+.lab-stage .seam-control:hover + .separation-icon,.lab-stage .seam-control:focus-visible + .separation-icon{stroke:var(--focus)}

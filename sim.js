@@ -65,13 +65,8 @@ function gateControl(root,{id,cx,cy,cell,sc,pos,moving=false,groupId,index,hasLo
   const ww=34,hh=34,xx=Math.max(1,cx-design.outerRadius*sc-ww-3),sy=cy-hh/2;
   const detach=hit(root,{x:xx,y:sy,width:ww,height:hh,rx:0,"data-detach":groupId,"data-index":index},()=>{if(!suppressCupClick)mutate(()=>split(s,groupId,index))},"Detach cups at this seam");
   detach.setAttribute("fill","#000");detach.setAttribute("stroke","#777");detach.setAttribute("class","lab-hit seam-control");
-  // Actual looping GIF; static separated icon for users who request reduced motion.
-  svg(root,"image",{x:xx+2,y:sy+2,width:ww-4,height:hh-4,href:"./separate.gif",class:"separation-gif","pointer-events":"none"});
-  const fallback=svg(root,"g",{class:"separation-still",transform:"translate("+(xx+ww/2)+" "+cy+")","pointer-events":"none",fill:"none",stroke:"#eee","stroke-width":1.2});
-  for(const yy of [-8,8]){
-   svg(fallback,"ellipse",{cx:0,cy:yy,rx:10,ry:3});
-   svg(fallback,"path",{d:"M-10 "+yy+" v5 a10 3 0 0 0 20 0 v-5"});
-  }
+  // Two surfaces and outward arrows: a static, legible separation affordance.
+  svg(root,"path",{d:"M-10 -2 H10 M-10 2 H10 M0 -5 V-12 M-4 -8 L0 -12 L4 -8 M0 5 V12 M-4 8 L0 12 L4 8",transform:"translate("+(xx+ww/2)+" "+cy+")",class:"separation-icon",fill:"none",stroke:"#eeeeee","stroke-width":1.5,"stroke-linecap":"square","stroke-linejoin":"miter","pointer-events":"none"});
  }
 }
 function accessoryAction(groupId,kind){
