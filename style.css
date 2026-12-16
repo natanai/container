@@ -96,11 +96,11 @@ button:focus-visible,input:focus-visible,.lab button:focus-visible{outline:1px d
 #gate[data-motion="true"]+.legend{color:var(--bright)}
 
 /* Narrated mechanism demonstration; all capacity annotations sit outside the material. */
-.lab-dock{grid-template-columns:repeat(4,minmax(0,1fr))}
+.lab-dock{grid-template-columns:repeat(3,minmax(0,1fr))}
 .demo-caption{font-size:12px;font-weight:400;color:#aaaaaa;letter-spacing:.02em}
 .demo-narration{display:flex;flex-direction:column;gap:5px;min-height:65px;padding:12px 3px 6px;text-align:center;line-height:1.4}
 #demo-step{font-size:15px;font-weight:600;color:#eeeeee}
-#demo-detail{font-size:12px;color:#aaaaaa}
+
 
 /* One stationary instrument, with interchangeable control rows. */
 .lab{overflow-anchor:none}
@@ -117,4 +117,16 @@ button:focus-visible,input:focus-visible,.lab button:focus-visible{outline:1px d
 .lab[data-demo=true] .lab-info,.lab[data-demo=true] .lab-meter{display:none}
 .lab[data-demo=true] .lab-footer{display:flex;flex-direction:column;justify-content:center}
 .lab[data-demo=true] .demo-nav{margin:0}
-@media(max-width:360px){#demo-step{font-size:14px}#demo-detail{font-size:11px}.lab-mode-strip{height:88px}}
+@media(max-width:360px){#demo-step{font-size:14px}.lab-mode-strip{height:88px}}
+
+/* Icon-only membrane controls. Cyan denotes a live target; the filled circle denotes a closed passage. */
+.state-symbol{border-radius:50%;width:20px;height:20px;border-color:var(--focus)}
+.closed-symbol{background:var(--focus)}
+.state-action[aria-pressed=true] .state-symbol{border-color:var(--bright)}
+.state-action[aria-pressed=true] .closed-symbol{background:var(--bright)}
+.live-grip-hit{cursor:pointer;touch-action:manipulation}
+.lab-stage .gate-control:hover,.lab-stage .seam-control:hover{stroke:var(--focus)}
+.separation-still{display:none}
+@media(prefers-reduced-motion:reduce){.separation-gif{display:none}.separation-still{display:inline}}
+.lab-mode-strip>.demo-narration{justify-content:center}
+.lab[data-demo=true] .lab-message{display:none}

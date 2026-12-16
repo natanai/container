@@ -52,6 +52,8 @@ export function drawGate(root,{p=84,tilt=d.angledTilt,cx=170,cy=144,scale=1.25,a
   grip.setAttribute("class","live-grip");
   grip.setAttribute("data-grip","true");
   if(id!=="main-rim")grip.setAttribute("data-gate",id.split("-")[1]);
+  const hit=add(root,"polygon",{points:grip.getAttribute("points"),fill:"transparent",stroke:"transparent","stroke-width":compact?16:20,"pointer-events":"all",class:"live-grip-hit","data-grip":"true"});
+  if(id!=="main-rim")hit.setAttribute("data-gate",id.split("-")[1]);
  }
  for(let i=0;i<d.grip.ribs;i++){
   const a=tip+(i-1)*half*.55,pt=r=>proj([r*Math.cos(a),r*Math.sin(a),0]);
@@ -65,7 +67,7 @@ export function drawGate(root,{p=84,tilt=d.angledTilt,cx=170,cy=144,scale=1.25,a
 }
 let position=d.defaultPosition,view=d.initialView,locked=false,showLabels=false,gateMoving=false,gateTimer=null;
 function renderMembrane(){const svg=$("gate");svg.replaceChildren();drawGate(svg,{p:position,tilt:view==="top"?0:d.angledTilt,annotations:showLabels,locked,id:"main-rim",moving:gateMoving});svg.setAttribute("data-motion",String(gateMoving));
- $("percent").textContent=position===0?"open":position===100?"closed":position+"% closed";$("release").setAttribute("aria-pressed",String(position===0));$("close-gate").setAttribute("aria-pressed",String(position===100));$("close-gate").disabled=position===100;$("position").setAttribute("aria-valuetext",position+" percent closed");$("position").value=position;$("position").disabled=locked;$("release").disabled=position===0;
+ $("percent").textContent=position===0?"○":position===100?"●":position+"%";$("percent").setAttribute("aria-label",position===0?"Membrane open":position===100?"Membrane closed":position+" percent closed");$("release").setAttribute("aria-pressed",String(position===0));$("close-gate").setAttribute("aria-pressed",String(position===100));$("close-gate").disabled=position===100;$("position").setAttribute("aria-valuetext",position+" percent closed");$("position").value=position;$("position").disabled=locked;$("release").disabled=position===0;
  for(const b of document.querySelectorAll("[data-view]"))b.setAttribute("aria-pressed",String(b.dataset.view===view));
 }
 $("position").addEventListener("input",e=>{gateMotion++;clearTimeout(gateTimer);gateMoving=true;position=Number(e.target.value);locked=position===100;renderMembrane();gateTimer=setTimeout(()=>{gateMoving=false;renderMembrane()},150)});

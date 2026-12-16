@@ -15,7 +15,7 @@ export function fresh(capacity=1000){
 }
 export function addCup(s,capacity){
  if(!CAPACITIES.includes(capacity)||s.cups.length>=MAX_CUPS)return false;
- const id=s.nextId++,g={id:s.nextGroup++,ids:[id],base:false,top:false};
+ const id=s.nextId++,g={id:s.nextGroup++,ids:[id],top:false};
  s.cups.push({id,capacity,closed:true,layers:[],rotation:0});s.groups.push(g);s.selected=id;return true
 }
 export function push(c,l){
@@ -31,7 +31,7 @@ function send(s,g,source,dest,n){
  const moved=take(source,n);for(const l of moved){if(dest)push(dest,l);else s.released[l.kind]+=l.amount;
  s.flows.push({from:source.id,to:dest?.id||null,group:g.id,kind:l.kind,amount:l.amount})}
 }
-// Flow is local and incremental: material cannot cross closed membranes or a base lid.
+// Flow is local and incremental: material cannot cross closed membranes.
 // Bottom-up evaluation makes downstream capacity available first; no teleporting across a cup in one tick.
 export function reachableRoom(s,g){
  let room=0;
@@ -39,7 +39,7 @@ export function reachableRoom(s,g){
   const c=cupOf(s,g.ids[i]);room+=c.capacity-amount(c);
   if(c.closed)return room;
  }
- return g.base?room:Infinity;
+ return Infinity;
 }
 export function tick(s){
  s.flows=[];
@@ -47,7 +47,6 @@ export function tick(s){
   for(let i=g.ids.length-1;i>=0;i--){
    const c=cupOf(s,g.ids[i]);if(c.closed||!amount(c))continue;
    const dest=i+1<g.ids.length?cupOf(s,g.ids[i+1]):null;
-   if(!dest&&g.base)continue;
    const rate=ingredients[c.layers[0].kind].rate;
    const n=Math.min(amount(c),rate,dest?dest.capacity-amount(dest):Infinity);
    if(n>0)send(s,g,c,dest,n)
@@ -72,23 +71,23 @@ export function tick(s){
 }
 export function split(s,groupId,index){
  const g=s.groups.find(g=>g.id===groupId);if(!g||index<=0||index>=g.ids.length)return false;
- const lower={id:s.nextGroup++,ids:g.ids.splice(index),base:g.base,top:false};g.base=false;
+ const lower={id:s.nextGroup++,ids:g.ids.splice(index),top:false};
  s.groups.splice(s.groups.indexOf(g)+1,0,lower);
  // A bag continues above the upper section.
  return true
 }
 export function canJoin(s,upper,lower){
- return !!upper&&!!lower&&upper!==lower&&!upper.base&&!lower.top;
+ return !!upper&&!!lower&&upper!==lower&&!lower.top;
 }
 export function join(s,upperId,lowerId){
  const u=s.groups.find(g=>g.id===upperId),l=s.groups.find(g=>g.id===lowerId);
  if(!canJoin(s,u,l))return false;
- const base=l.base;u.ids.push(...l.ids);u.base=base;s.groups.splice(s.groups.indexOf(l),1);
+ u.ids.push(...l.ids);s.groups.splice(s.groups.indexOf(l),1);
  if(s.pouring?.group===l.id)s.pouring=null;
  return true
 }
 export function removeCup(s,id){
- const c=cupOf(s,id),g=groupOf(s,id);if(!c||amount(c)||g.ids.length!==1||g.base||g.top)return false;
+ const c=cupOf(s,id),g=groupOf(s,id);if(!c||amount(c)||g.ids.length!==1||g.top)return false;
  s.groups=s.groups.filter(x=>x!==g);s.cups=s.cups.filter(x=>x!==c);if(s.pouring?.group===g.id)s.pouring=null;s.selected=s.cups[0]?.id??null;return true
 }
 export function totals(s){

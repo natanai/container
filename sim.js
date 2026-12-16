@@ -52,25 +52,26 @@ function hit(root,attrs,fn,description){
 }
 // Status and actuator are the same visible control; draw last so adjacent cups cannot hide it.
 function gateControl(root,{id,cx,cy,cell,sc,pos,moving=false,groupId,index,hasLower}){
- const closed=pos===100,open=pos===0,w=cell<200?49:64,h=32;
+ const closed=pos===100,open=pos===0,w=36,h=36;
  const x=cx+design.outerRadius*sc+4,y=cy-h/2;
- const color=moving?"var(--motion)":"#e5e5e5";
- const bg=closed?"#181818":"#000000";
- const name=closed?"closed":open?"open":"moving";
- if(demo){
-  svg(root,"circle",{cx:x+5,cy,r:3.4,fill:closed?color:"none",stroke:color,"stroke-width":1.2});
-  label(root,x+13,cy+3.5,name,{"text-anchor":"start","font-size":10.5,fill:color});return
+ const color=moving?"var(--motion)":demo?"#eeeeee":"var(--focus)";
+ if(!demo){
+  const b=hit(root,{x,y,width:w,height:h,rx:0,"data-cup":id,"data-gate":id},()=>membrane(id),(closed?"Closed. Open":"Open. Close")+" "+volume(cupOf(s,id).capacity)+" cup membrane");
+  b.setAttribute("fill","#000");b.setAttribute("stroke","#777");b.setAttribute("stroke-width",".8");b.setAttribute("aria-pressed",String(closed));b.setAttribute("class","lab-hit gate-control");
  }
- const hitWidth=w;
- const b=hit(root,{x,y,width:hitWidth,height:h,rx:0,"data-cup":id,"data-gate":id},()=>membrane(id),(closed?"Open":"Close")+" "+volume(cupOf(s,id).capacity)+" cup membrane");
- b.setAttribute("fill",bg);b.setAttribute("stroke",moving?"var(--motion)":"#777777");b.setAttribute("stroke-width",".8");b.setAttribute("aria-pressed",String(closed));b.setAttribute("class","lab-hit gate-control");
- svg(root,"circle",{cx:x+8,cy:cy,r:3.4,fill:closed?color:"none",stroke:color,"stroke-width":1.2,"pointer-events":"none"});
- label(root,x+(w+7)/2,cy+3.4,name,{"font-size":cell<200?9.1:10.5,"font-weight":550,fill:color,"pointer-events":"none"});
- if(hasLower){
-  const xx=Math.max(2,cx-design.outerRadius*sc-27),ww=25,sy=cy-11;
-  const detach=hit(root,{x:xx,y:sy,width:ww,height:22,rx:0,"data-detach":groupId,"data-index":index},()=>{if(!suppressCupClick)mutate(()=>split(s,groupId,index))},"Detach cups at this seam");
-  detach.setAttribute("fill","#0f0f0f");detach.setAttribute("stroke","#717171");detach.setAttribute("class","lab-hit seam-control");
-  svg(root,"path",{d:"M"+(xx+11.5)+" "+(cy-4)+" v-5 m-3 3 l3 -3 3 3 M"+(xx+11.5)+" "+(cy+4)+" v5 m-3 -3 l3 3 3 -3",stroke:"#cdcdcd",fill:"none","stroke-width":1.25,"stroke-linecap":"round","stroke-linejoin":"round","pointer-events":"none"});
+ const icon=svg(root,"circle",{cx:x+w/2,cy,r:7,fill:closed?color:"none",stroke:color,"stroke-width":1.8,"pointer-events":"none"});
+ if(!open&&!closed)svg(root,"path",{d:"M"+(x+w/2)+" "+(cy-7)+" A7 7 0 0 1 "+(x+w/2)+" "+(cy+7)+" Z",fill:color,"pointer-events":"none"});
+ if(hasLower&&!demo){
+  const ww=34,hh=34,xx=Math.max(1,cx-design.outerRadius*sc-ww-3),sy=cy-hh/2;
+  const detach=hit(root,{x:xx,y:sy,width:ww,height:hh,rx:0,"data-detach":groupId,"data-index":index},()=>{if(!suppressCupClick)mutate(()=>split(s,groupId,index))},"Detach cups at this seam");
+  detach.setAttribute("fill","#000");detach.setAttribute("stroke","#777");detach.setAttribute("class","lab-hit seam-control");
+  // Actual looping GIF; static separated icon for users who request reduced motion.
+  svg(root,"image",{x:xx+2,y:sy+2,width:ww-4,height:hh-4,href:"./separate.gif",class:"separation-gif","pointer-events":"none"});
+  const fallback=svg(root,"g",{class:"separation-still",transform:"translate("+(xx+ww/2)+" "+cy+")","pointer-events":"none",fill:"none",stroke:"#eee","stroke-width":1.2});
+  for(const yy of [-8,8]){
+   svg(fallback,"ellipse",{cx:0,cy:yy,rx:10,ry:3});
+   svg(fallback,"path",{d:"M-10 "+yy+" v5 a10 3 0 0 0 20 0 v-5"});
+  }
  }
 }
 function accessoryAction(groupId,kind){
@@ -78,7 +79,6 @@ function accessoryAction(groupId,kind){
  return mutate(()=>{
   if(!g.ids.includes(s.selected))s.selected=g.ids.at(-1);
   if(kind==="top"){g.top=!g.top;if(g.top&&s.pouring?.group===g.id)s.pouring=null}
-  else if(kind==="base")g.base=!g.base;
  
  });
 }
@@ -104,7 +104,6 @@ function scene(){
    const selectedGroup=group()?.id===g.id;
    
    if(joining&&g.id!==joining.id)svg(root,"rect",{x:offset+cell*j+3,y:rowY+4,width:cell-6,height:baseline-rowY+24,rx:0,class:"lab-join-target"});
-   if(g.base)drawLid(root,{cx,cy:baseline+design.rimDepth*sc*Math.sin(design.cupView.tilt)+7,scale:sc});
    for(let i=0;i<g.ids.length;i++){
     const id=g.ids[i],c=cupOf(s,id),h=hr(c),prev=i?cupOf(s,g.ids[i-1]):null;
     layout.set(id,{cx,top,bottom:top+h,sc,group:g.id});
@@ -131,7 +130,6 @@ function scene(){
    if(g.top){const y=top0-4;drawLid(root,{cx,cy:y,scale:sc});sceneAccessory(root,g,"top",cx,y-ellipseDepth*.5,rimRadius*1.8,Math.max(18,ellipseDepth))}
    // Keep an unobstructed fall zone below the mechanism, with no catch vessel.
    let bottomY=baseline+ellipseDepth+rimDepth;
-   if(g.base){const y=baseline+rimDepth+7;sceneAccessory(root,g,"base",cx,y+ellipseDepth*.6,rimRadius*1.8,Math.max(17,ellipseDepth*.8));bottomY=Math.max(bottomY,y+ellipseDepth+4)}
    const drainY=bottomY+(n===1?48:demo?12:32);
    bottomY=drainY;
    const last=layout.get(g.ids.at(-1));if(last)last.drainY=drainY;
@@ -152,6 +150,7 @@ function scene(){
   const text=volume(c.capacity)+(c.cell>=200?(c.capacity>1000?" cups":" cup"):"");
   label(root,x-2,y+4,text,{"text-anchor":"end","font-size":c.cell>=200?12:11.5,"font-weight":600,fill:color,"pointer-events":"none"});
  }
+ for(const grip of Array.from(root.querySelectorAll?.(".live-grip-hit")||[]))root.append(grip);
  for(const control of controls)gateControl(root,control);
  if(drag?.target)drawSnapGuide(root,drag.target);
  for(const f of assembly||gateMotion?[]:s.flows){
@@ -377,15 +376,14 @@ function context(){
  if(assembly||gateMotion||demo)return;
  if(joining){$("lab-tools").hidden=false;button(el,"cancel stack",()=>{joining=null;say("");render()});return}
  if(s.groups.length>1){button(el,"↑ Stack above",()=>beginJoin("above"));button(el,"↓ Stack below",()=>beginJoin("below"))}
- if(g.ids.length===1&&!amount(c)&&!g.top&&!g.base&&s.cups.length>1)button(el,"Remove cup",()=>mutate(()=>removeCup(s,c.id)));
+ if(g.ids.length===1&&!amount(c)&&!g.top&&s.cups.length>1)button(el,"Remove cup",()=>mutate(()=>removeCup(s,c.id)));
  $("lab-tools").hidden=!el.children.length;
 
 }
 function renderAccessories(){
  const el=$("lab-accessories");el.replaceChildren();const g=group();if(!g)return;
  const defs=[
-  {name:"Top lid",on:g.top,draw:(r)=>drawLid(r,{cx:34,cy:20,scale:.25}),act:()=>{g.top=!g.top;if(s.pouring?.group===g.id&&g.top)s.pouring=null}},
-  {name:"Base lid",on:g.base,draw:(r)=>drawLid(r,{cx:34,cy:20,scale:.25}),act:()=>{g.base=!g.base}}
+  {name:"Top lid",on:g.top,draw:(r)=>drawLid(r,{cx:34,cy:20,scale:.25}),act:()=>{g.top=!g.top;if(s.pouring?.group===g.id&&g.top)s.pouring=null}}
  ];
  for(const item of defs){
   const b=button(el,"",()=>mutate(item.act),{pressed:item.on,disabled:!!demo||!!assembly||!!gateMotion,aria:(item.on?"Remove ":"Place ")+item.name});
@@ -429,19 +427,19 @@ function animateMembrane(id,closed){
  requestAnimationFrame(advance)
 }
 const demoSteps=[
- {label:"Build your storage.",detail:"Start with a ½-cup module.",run:()=>{}},
- {label:"Add a ¼-cup module.",detail:"Choose the measurements you use.",run:()=>tapSize(250)},
- {label:"Add a 2-cup reservoir.",detail:"The locked cups form one container.",run:()=>tapSize(2000)},
- {label:"Fill with flour.",detail:"Open membranes let flour fill the whole stack.",run:()=>{demo.waiting=true;startPour(groupOf(s,1),"flour")}},
- {label:"Measure ¾ cup.",detail:"Seal above the two lower modules.",run:()=>animateMembrane(3,true)},
- {label:"Dispense without disassembling.",detail:"Open the bottom to release ¾ cup.",settled:"¾ cup released.",run:()=>{demo.waiting=true;animateMembrane(1,false)}},
- {label:"Close the bottom.",detail:"The measuring space is ready to refill.",run:()=>animateMembrane(1,true)},
- {label:"Refill from above.",detail:"Open the reservoir membrane. Flour fills the lower cups again.",run:()=>{demo.waiting=true;animateMembrane(3,false)}},
- {label:"Seal above the middle cup.",detail:"Keep the remaining flour in the reservoir.",run:()=>animateMembrane(3,true)},
- {label:"Isolate ¼ cup.",detail:"Close its bottom to retain the measured portion.",run:()=>animateMembrane(2,true)},
- {label:"Unlock the upper section.",detail:"The reservoir stays sealed.",run:()=>{split(s,groupOf(s,3).id,1);s.selected=2;render()}},
- {label:"Remove the ¼-cup portion.",detail:"A measured cup, ready to use.",run:()=>{split(s,groupOf(s,2).id,1);s.selected=2;render()}},
- {label:"Reassemble.",detail:"Lock the reservoir back onto the base.",settled:"The remaining flour stays in storage.",run:()=>startAssembly(groupOf(s,3).id,groupOf(s,1).id)}
+ {label:"Build your storage.",run:()=>{}},
+ {label:"Add a ¼-cup module.",run:()=>tapSize(250)},
+ {label:"Add a 2-cup reservoir.",run:()=>tapSize(2000)},
+ {label:"Fill with flour.",run:()=>{demo.waiting=true;startPour(groupOf(s,1),"flour")}},
+ {label:"Measure ¾ cup.",run:()=>animateMembrane(3,true)},
+ {label:"Release ¾ cup.",run:()=>{demo.waiting=true;animateMembrane(1,false)}},
+ {label:"Close the bottom.",run:()=>animateMembrane(1,true)},
+ {label:"Refill from above.",run:()=>{demo.waiting=true;animateMembrane(3,false)}},
+ {label:"Seal above the middle cup.",run:()=>animateMembrane(3,true)},
+ {label:"Isolate ¼ cup.",run:()=>animateMembrane(2,true)},
+ {label:"Unlock the upper section.",run:()=>{split(s,groupOf(s,3).id,1);s.selected=2;render()}},
+ {label:"Remove the ¼-cup portion.",run:()=>{split(s,groupOf(s,2).id,1);s.selected=2;render()}},
+ {label:"Reassemble.",run:()=>startAssembly(groupOf(s,3).id,groupOf(s,1).id)}
 ];
 function demoBusy(){return !!(assembly||gateMotion||demo?.waiting)}
 function syncDemo(){
@@ -452,7 +450,7 @@ function syncDemo(){
  const done=demo.step===demoSteps.length-1&&!busy;
  const step=demoSteps[demo.step];
  $("demo-step").textContent=step.label;
- $("demo-detail").textContent=!busy&&step.settled?step.settled:step.detail;
+
  $("demo-count").textContent=(demo.step+1)+" / "+demoSteps.length;
  $("demo-prev").disabled=busy||demo.step===0;
  $("demo-next").disabled=busy;
