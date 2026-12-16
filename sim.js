@@ -42,13 +42,14 @@ function membrane(id){
  animateMembrane(id,!cupOf(s,id).closed)
 }
 function beginJoin(side){if(assembly||separation||demo)return;const g=group();if(!g)return;joining={id:g.id,side};say("Tap another stack.");render()}
+// Shared flour icon: angular paper sack, open mouth and a simple wheat mark.
 function bagArt(root,kind,x=0,y=0,scale=1,angle=0,moving=angle!==0){
  const g=svg(root,"g",{transform:"translate("+x+" "+y+") rotate("+angle+") scale("+scale+")",...(moving?{class:"motion-part"}:{})});
- const material=ingredients[kind];
- svg(g,"path",{d:"M-13 -17 L13 -17 L10 -9 Q17 0 17 17 Q17 21 12 21 H-12 Q-17 21 -17 17 Q-17 0 -10 -9Z",fill:material.color,stroke:"#9e9e9e","stroke-width":.8});
- svg(g,"path",{d:"M-13 -17 H13 M-11 -13 H11 M-12 17 H12",stroke:"#9e9e9e",fill:"none","stroke-width":1});
- svg(g,"rect",{x:-11,y:-3,width:22,height:14,rx:0,fill:"#333333"});
- label(g,0,6,"F",{fill:"#eeeeee","font-size":10,"font-weight":650});
+ const ink=moving?"var(--motion)":"#eeeeee";
+ const art=svg(g,"g",{fill:"none","stroke-width":1.7,"stroke-linecap":"square","stroke-linejoin":"miter"});
+ svg(art,"path",{d:"M-13 -16 H13 L16 16 L11 20 H-11 L-16 16 Z",fill:"#080808",stroke:ink});
+ svg(art,"path",{d:"M-13 -16 L-9 -20 H9 L13 -16 M-10 20 L-11 15 H11 L10 20",stroke:ink});
+ svg(art,"path",{d:"M0 10 V-9 M0 4 L-6 -2 M0 4 L6 -2 M0 -3 L-5 -8 M0 -3 L5 -8",stroke:ink});
  return g
 }
 function hit(root,attrs,fn,description){
@@ -190,7 +191,7 @@ function scene(){
    if(!demo&&n===1)label(root,cx,captionY,volume(fill)+" / "+volume(cap)+" cup",{"font-size":11,fill:selectedGroup?"#e5e5e5":"#afafaf","font-weight":selectedGroup?600:400});
    
    rowY=Math.max(rowY,n===1&&!demo?captionY+20:bottomY+20);
-   if(s.pouring?.group===g.id){bagArt(root,s.pouring.kind,cx+Math.min(cell*.26,45),top0-30,.72,-42,!assembly&&!gateMotion);if(!demo)hit(root,{x:cx+Math.min(cell*.26,45)-20,y:top0-48,width:40,height:40},()=>{if(!demo){s.pouring=null;render()}},"Stop pouring")}
+   if(s.pouring?.group===g.id){bagArt(root,s.pouring.kind,cx+13,top0-36,.9,-120,!assembly&&!gateMotion&&!separation);if(!demo)hit(root,{x:cx-7,y:top0-56,width:40,height:40},()=>{if(!demo){s.pouring=null;render()}},"Stop pouring")}
  }
  const height=Math.max(canvasHeight,Math.ceil(rowY),drag?.moving?drag.canvasHeight:0);
  root.setAttribute("viewBox","0 0 360 "+height);
