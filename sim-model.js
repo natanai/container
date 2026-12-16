@@ -33,21 +33,27 @@ function send(s,g,source,dest,n){
 }
 // Flow is local and incremental: material cannot cross closed membranes.
 // Bottom-up evaluation makes downstream capacity available first; no teleporting across a cup in one tick.
-export function reachableRoom(s,g){
+// Closure is a percentage: 100 seals the passage; 0 is fully open.
+const restingClosure=c=>c.closed?100:0;
+export function apertureRate(rate,closure){
+ const fraction=Math.max(0,Math.min(1,1-closure/100));
+ return fraction===0?0:Math.max(1,Math.round(rate*fraction));
+}
+export function reachableRoom(s,g,closureOf=restingClosure){
  let room=0;
  for(let i=0;i<g.ids.length;i++){
   const c=cupOf(s,g.ids[i]);room+=c.capacity-amount(c);
-  if(c.closed)return room;
+  if(closureOf(c)>=100)return room;
  }
  return Infinity;
 }
-export function tick(s){
+export function tick(s,closureOf=restingClosure){
  s.flows=[];
  for(const g of s.groups){
   for(let i=g.ids.length-1;i>=0;i--){
-   const c=cupOf(s,g.ids[i]);if(c.closed||!amount(c))continue;
+   const c=cupOf(s,g.ids[i]),closure=closureOf(c);if(closure>=100||!amount(c))continue;
    const dest=i+1<g.ids.length?cupOf(s,g.ids[i+1]):null;
-   const rate=ingredients[c.layers[0].kind].rate;
+   const rate=apertureRate(ingredients[c.layers[0].kind].rate,closure);
    const n=Math.min(amount(c),rate,dest?dest.capacity-amount(dest):Infinity);
    if(n>0)send(s,g,c,dest,n)
   }
@@ -58,13 +64,13 @@ export function tick(s){
   if(!g||g.top||!s.bags[p.kind])s.pouring=null;
   else{
    const c=cupOf(s,g.ids[0]);
-   const room=p.stopAtFull?reachableRoom(s,g):Infinity;
+   const room=p.stopAtFull?reachableRoom(s,g,closureOf):Infinity;
    const n=p.stopAtFull?Math.min(ingredients[p.kind].rate,s.bags[p.kind],room,c.capacity-amount(c)):Math.min(ingredients[p.kind].rate,s.bags[p.kind]);
    const accepted=Math.min(n,c.capacity-amount(c));
    s.bags[p.kind]-=n;s.added[p.kind]+=n;
    push(c,{kind:p.kind,amount:accepted});s.spill[p.kind]+=n-accepted;
    if(n>0)s.flows.push({from:null,to:c.id,group:g.id,kind:p.kind,amount:n});
-   if(!s.bags[p.kind]||(p.stopAtFull&&reachableRoom(s,g)===0))s.pouring=null;
+   if(!s.bags[p.kind]||(p.stopAtFull&&reachableRoom(s,g,closureOf)===0))s.pouring=null;
   }
  }
  return s.flows.length>0;

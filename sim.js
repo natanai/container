@@ -138,6 +138,12 @@ function startSeparation(groupId,index){
  }
  requestAnimationFrame(advance);return true
 }
+// The renderer and ingredient clock use exactly the same moving membrane position.
+function membraneClosure(c){
+ if(gateMotion?.id===c.id)return gateMotion.pos;
+ if(assembly?.gate===c.id&&assembly.wasClosed)return Math.round((100*(1-clamp((assembly.progress-.66)/.34,0,1)))/10)*10;
+ return c.closed?100:0;
+}
 function scene(){
  const root=$("lab-scene");root.replaceChildren();sceneLayout=[];const n=s.groups.length;
  if(!n){root.setAttribute("viewBox","0 0 360 370");label(root,180,125,"+");return}
@@ -158,11 +164,10 @@ function scene(){
     const moving=assembly?.moving.includes(id), progress=assembly?.progress||0;
     const seating=assembly?Math.min(1,progress/0.26):1;
     const turning=assembly?Math.max(0,Math.min(1,(progress-.26)/.33)):0;
-    const opening=assembly?Math.max(0,Math.min(1,(progress-.66)/.34)):0;
     const separating=separation?.ids.includes(id),dragging=drag?.moving&&drag.source===g.id;
     const shifted=assembly?.origins?.[id]&&progress<.26&&(Math.abs(assembly.origins[id].top-top)>.01||Math.abs(assembly.origins[id].cx-cx)>.01);
     const cupMoving=!!shifted||(!!moving&&progress<.59)||!!separating||!!dragging||(assembly?.relocation?.id===g.id&&progress<.26)||(separation?.lower===g.id&&separation.progress>.32&&pose(g).bottom!==separation.lowerFrom),membraneMoving=gateMotion?.id===id||(assembly?.gate===id&&progress>=.66&&progress<1&&assembly.wasClosed);
-    const pos=gateMotion?.id===id?gateMotion.pos:assembly?.gate===id&&assembly.wasClosed?Math.round((100*(1-opening))/10)*10:(c.closed?100:0);
+    const pos=membraneClosure(c);
     const origin=assembly?.origins?.[id];
     const travel=assembly?ease(clamp(progress/.26,0,1)):1;
     const drawX=origin?origin.cx+(cx-origin.cx)*travel:cx;
@@ -170,7 +175,7 @@ function scene(){
     // Approach the entry angle before seating; the lock turn ends at the lower cup’s orientation.
     const entry=moving?lockOrientation(0,1,assembly.targetRotation):c.rotation;
     const rotation=separating?lockOrientation(1-ease(clamp(separation.progress/.32,0,1)),1,separation.rotation):moving?(progress<.26?c.rotation+(entry-c.rotation)*seating:lockOrientation(turning,1,assembly.targetRotation)):c.rotation;
-    drawCup(root,{cx:drawX,top:y,height:h,scale:sc,p:pos,flour:amount(c)/250,capacity:c.capacity/250,contents:c.layers.map(l=>({amount:l.amount/250,...ingredients[l.kind]})),selected:s.selected===id&&s.groups.length>1,id:(demo?"demo-":"lab-")+id,rotation,showCapacity:false,surface:!prev||prev.closed||!amount(prev),moving:cupMoving,membraneMoving});
+    drawCup(root,{cx:drawX,top:y,height:h,scale:sc,p:pos,flour:amount(c)/250,capacity:c.capacity/250,contents:c.layers.map(l=>({amount:l.amount/250,...ingredients[l.kind]})),selected:s.selected===id&&s.groups.length>1,id:(demo?"demo-":"lab-")+id,rotation,showCapacity:false,surface:!prev||membraneClosure(prev)===100||!amount(prev),moving:cupMoving,membraneMoving});
     // Canonical renderer works in quarter-cup visual units, while quantities remain thousandths.
     if(assembly?.gate===id&&progress>=.26&&progress<.59){const rr=design.outerRadius*sc+8,ey=rr*.24;svg(root,"path",{d:"M"+(cx-rr)+" "+(y+h)+" A"+rr+" "+ey+" 0 0 0 "+(cx+rr*.82)+" "+(y+h+ey*.6)+" l-8 1 m8 -1 l-3 7",stroke:"var(--motion)","stroke-width":1.8,fill:"none","pointer-events":"none"})}
     // Minimum tap target; actual gate has its own compact hit region.
@@ -206,14 +211,22 @@ function scene(){
  for(const grip of Array.from(root.querySelectorAll?.(".live-grip-hit")||[]))root.append(grip);
  for(const control of controls)gateControl(root,control);
  if(drag?.target)drawSnapGuide(root,drag.target);
- for(const f of assembly||gateMotion||separation?[]:s.flows){
+ for(const f of separation||(assembly&&assembly.progress<.66)?[]:s.flows){
   const to=layout.get(f.to),from=layout.get(f.from);
   const p=to||from;if(!p)continue;
-  const y1=from?from.bottom:to.top-29,y2=to?to.top+Math.min(8,(to.bottom-to.top)*.3):(from.drainY||from.bottom+25);
-  const count=f.to?Math.min(12,Math.max(3,Math.ceil(f.amount/15))):Math.min(32,Math.max(8,Math.ceil(f.amount/4))),material=ingredients[f.kind];
+  // Small openings emit a narrow trickle near the exposed edge of the passage.
+  const source=from?cupOf(s,f.from):null,closure=source?membraneClosure(source):0;
+  const fraction=1-closure/100;
+  const sweep=design.initialSweep+(2*Math.PI*(design.sectors-1)/design.sectors-design.initialSweep)*closure/100;
+  const a=sweep/2+(design.cupView.orientation+(source?.rotation||0))*Math.PI/180;
+  const off=source?design.radius*p.sc*.65*closure/100:0;
+  const streamX=p.cx+off*Math.cos(a);
+  const y1=from?from.bottom+off*Math.sin(a)*Math.cos(design.cupView.tilt):to.top-29;
+  const y2=to?Math.max(y1+7,to.top+Math.min(8,(to.bottom-to.top)*.3)):(from.drainY||from.bottom+25);
+  const count=f.to?Math.min(12,Math.max(1,Math.ceil(f.amount/9))):Math.min(32,Math.max(1,Math.ceil(f.amount/4))),material=ingredients[f.kind];
   for(let i=0;i<count;i++){
    const q=((i*17+frame*29)%100)/100;
-   svg(root,"circle",{cx:p.cx+((i*19)%17-8)*Math.max(.55,p.sc)*(f.to?1:1+q),cy:y1+(y2-y1)*q,r:material.grain*.8,fill:"var(--motion)",opacity:f.to?.95:Math.max(.08,1-q*q),class:"lab-flow"});
+   svg(root,"circle",{cx:streamX+((i*19)%17-8)*Math.max(.55,p.sc)*Math.max(.15,fraction)*(f.to?1:1+q),cy:y1+(y2-y1)*q,r:material.grain*.8,fill:"var(--motion)",opacity:f.to?.95:Math.max(.08,1-q*q),class:"lab-flow"});
   }
  }
 }
@@ -514,7 +527,7 @@ const demoSteps=[
  {label:"Isolate ¼ cup.",run:()=>animateMembrane(2,true)},
  {label:"Unlock the upper section.",run:()=>startSeparation(groupOf(s,3).id,1)},
  {label:"Remove the ¼-cup portion.",run:()=>startSeparation(groupOf(s,2).id,1)},
- {label:"Reassemble.",run:()=>startAssembly(groupOf(s,3).id,groupOf(s,1).id)}
+ {label:"Reassemble.",run:()=>{demo.waiting=true;startAssembly(groupOf(s,3).id,groupOf(s,1).id)}}
 ];
 function demoBusy(){return !!(assembly||gateMotion||separation||demo?.waiting)}
 function syncDemo(){
@@ -572,9 +585,10 @@ $("demo-explore").addEventListener("click",()=>exitDemo(true));
 render();
 // The state clock runs independently of UI actions; pause/resume is not a task step.
 setInterval(()=>{
- if(assembly||gateMotion||separation||(demo&&!demo.waiting))return;
- const pouring=!!s.pouring,wasFlowing=s.flows.length>0,changed=tick(s);frame++;
+ // Do not transfer across an unseated joint. Once the lock has engaged, the retracting membrane permits flow.
+ if(separation||(assembly&&assembly.progress<.66)||(demo&&!demo.waiting&&!gateMotion&&!assembly&&!s.flows.length))return;
+ const pouring=!!s.pouring,wasFlowing=s.flows.length>0,changed=tick(s,membraneClosure);frame++;
  if(changed||wasFlowing){if(!valid(s))throw Error("Ingredient conservation failure");scene();readout()}
  if(pouring&&!s.pouring){context();readout()}
- if(demo?.waiting&&!s.pouring&&!s.flows.length){demo.waiting=false;readout()}
+ if(demo?.waiting&&!assembly&&!gateMotion&&!separation&&!s.pouring&&!s.flows.length){demo.waiting=false;readout()}
 },100);
