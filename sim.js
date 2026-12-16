@@ -5,7 +5,7 @@ const $=id=>document.getElementById(id),NS="http://www.w3.org/2000/svg";
 let s=fresh(),history=[],joining=null,message="",frame=0,bagDrag=null,suppressBagClick=false;
 let palette=false,assembly=null,drag=null,sceneLayout=[],suppressCupClick=false;
 let demo=null,gateMotion=null,separation=null;
-const SC=.82, SEAM=design.cupView.seam*SC, BASE=234, HEAD=48;
+const SC=.82, SEAM=design.cupView.seam*SC, BASE=234, HEAD=64;
 const cupH=c=>Math.max(44,cupHeight(c.capacity/250)*SC);
 const groupH=g=>g.ids.reduce((v,id)=>v+cupH(cupOf(s,id)),0)+Math.max(0,g.ids.length-1)*SEAM;
 const clamp=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));
@@ -117,6 +117,7 @@ function startSeparation(groupId,index){
  const upperIds=g.ids.slice(0,index),upperH=upperIds.reduce((n,id)=>n+cupH(cupOf(s,id)),0)+SEAM*(index-1);
  const seamBottom=top+upperH,originalRotation=cupOf(s,upperIds.at(-1)).rotation;
  save();if(!split(s,groupId,index)){history.pop();return false}
+ s.flows=[];
  const lower=s.groups[s.groups.indexOf(g)+1];
  const gap=84;
  const above=s.groups.filter(other=>other!==g&&other!==lower&&Math.abs(pose(other).cx-p.cx)<180&&pose(other).bottom<=top).map(other=>pose(other).bottom);
@@ -153,14 +154,18 @@ function scene(){
  const groups=s.groups.slice().sort((a,b)=>layoutPose(a).bottom-gh(a)-layoutPose(b).bottom+gh(b));
  if(drag?.moving&&drag.source){const i=groups.findIndex(g=>g.id===drag.source);if(i>=0)groups.push(...groups.splice(i,1))}
  for(const g of groups){
-   const {cx,bottom:baseline}=layoutPose(g),top0=baseline-gh(g);let top=top0;
+   const {cx,bottom:baseline}=layoutPose(g),top0=baseline-gh(g);
+   // Compute positions in stack order; paint the lower cups first so the upper rim
+   // correctly occludes the receiving cup's contents in the shallow projection.
+   let nextTop=top0;const positions=g.ids.map(id=>{const y=nextTop;nextTop+=hr(cupOf(s,id))+seam;return y});
    sceneLayout.push({id:g.id,cx,top:top0,bottom:baseline,sc,cell});
    const selectedGroup=group()?.id===g.id;
    
    if(joining&&g.id!==joining.id)svg(root,"rect",{x:cx-design.outerRadius*sc-3,y:top0-30,width:design.outerRadius*sc*2+6,height:gh(g)+70,rx:0,class:"lab-join-target"});
-   for(let i=0;i<g.ids.length;i++){
-    const id=g.ids[i],c=cupOf(s,id),h=hr(c),prev=i?cupOf(s,g.ids[i-1]):null;
-    layout.set(id,{cx,top,bottom:top+h,sc,group:g.id});
+   for(let i=g.ids.length-1;i>=0;i--){
+    const id=g.ids[i],c=cupOf(s,id),h=hr(c),top=positions[i],prev=i?cupOf(s,g.ids[i-1]):null;
+    const filled=amount(c),full=filled===c.capacity;
+    layout.set(id,{cx,top,bottom:top+h,fillY:top+h*(1-filled/c.capacity),full,sc,group:g.id});
     const moving=assembly?.moving.includes(id), progress=assembly?.progress||0;
     const seating=assembly?Math.min(1,progress/0.26):1;
     const turning=assembly?Math.max(0,Math.min(1,(progress-.26)/.33)):0;
@@ -175,14 +180,13 @@ function scene(){
     // Approach the entry angle before seating; the lock turn ends at the lower cup’s orientation.
     const entry=moving?lockOrientation(0,1,assembly.targetRotation):c.rotation;
     const rotation=separating?lockOrientation(1-ease(clamp(separation.progress/.32,0,1)),1,separation.rotation):moving?(progress<.26?c.rotation+(entry-c.rotation)*seating:lockOrientation(turning,1,assembly.targetRotation)):c.rotation;
-    drawCup(root,{cx:drawX,top:y,height:h,scale:sc,p:pos,flour:amount(c)/250,capacity:c.capacity/250,contents:c.layers.map(l=>({amount:l.amount/250,...ingredients[l.kind]})),selected:s.selected===id&&s.groups.length>1,id:(demo?"demo-":"lab-")+id,rotation,showCapacity:false,surface:!prev||membraneClosure(prev)===100||!amount(prev),moving:cupMoving,membraneMoving});
+    drawCup(root,{cx:drawX,top:y,height:h,scale:sc,p:pos,flour:amount(c)/250,capacity:c.capacity/250,contents:c.layers.map(l=>({amount:l.amount/250,...ingredients[l.kind]})),selected:s.selected===id&&s.groups.length>1,id:(demo?"demo-":"lab-")+id,rotation,showCapacity:false,surface:!full||!prev||membraneClosure(prev)===100||!amount(prev),moving:cupMoving,membraneMoving});
     // Canonical renderer works in quarter-cup visual units, while quantities remain thousandths.
     if(assembly?.gate===id&&progress>=.26&&progress<.59){const rr=design.outerRadius*sc+8,ey=rr*.24;svg(root,"path",{d:"M"+(cx-rr)+" "+(y+h)+" A"+rr+" "+ey+" 0 0 0 "+(cx+rr*.82)+" "+(y+h+ey*.6)+" l-8 1 m8 -1 l-3 7",stroke:"var(--motion)","stroke-width":1.8,fill:"none","pointer-events":"none"})}
     // Minimum tap target; actual gate has its own compact hit region.
     if(!demo&&!assembly&&!separation)hit(root,{x:cx-design.radius*sc,y:top,width:design.radius*sc*2,height:Math.max(5,h-5),"data-cup":id,"data-body":id},()=>select(id),volume(c.capacity)+" cup, "+volume(amount(c))+" filled");
     capacities.push({cx:drawX,cy:y+h/2,sc,cell,capacity:c.capacity,moving:cupMoving});
     controls.push({id,cx:drawX,cy:y+h,cell,sc,pos,moving:cupMoving||membraneMoving,groupId:g.id,index:i+1,hasLower:i<g.ids.length-1});
-    top+=h+seam;
    }
    const rimRadius=design.outerRadius*sc,ellipseDepth=rimRadius*Math.cos(design.cupView.tilt),rimDepth=design.rimDepth*sc*Math.sin(design.cupView.tilt);
    if(g.top){const y=top0-4;drawLid(root,{cx,cy:y,scale:sc});sceneAccessory(root,g,"top",cx,y-ellipseDepth*.5,rimRadius*1.8,Math.max(18,ellipseDepth))}
@@ -196,7 +200,7 @@ function scene(){
    if(!demo&&n===1)label(root,cx,captionY,volume(fill)+" / "+volume(cap)+" cup",{"font-size":11,fill:selectedGroup?"#e5e5e5":"#afafaf","font-weight":selectedGroup?600:400});
    
    rowY=Math.max(rowY,n===1&&!demo?captionY+20:bottomY+20);
-   if(s.pouring?.group===g.id){bagArt(root,s.pouring.kind,cx+13,top0-36,.9,-120,!assembly&&!gateMotion&&!separation);if(!demo)hit(root,{x:cx-7,y:top0-56,width:40,height:40},()=>{if(!demo){s.pouring=null;render()}},"Stop pouring")}
+   if(s.pouring?.group===g.id){bagArt(root,s.pouring.kind,cx+13,top0-36,.9,-120,!assembly&&!gateMotion&&!separation);if(!demo)hit(root,{x:cx-7,y:top0-56,width:40,height:40},()=>{if(!demo){s.pouring=null;s.flows=s.flows.filter(f=>f.from!==null);render()}},"Stop pouring")}
  }
  const height=Math.max(canvasHeight,Math.ceil(rowY),drag?.moving?drag.canvasHeight:0);
  root.setAttribute("viewBox","0 0 360 "+height);
@@ -213,17 +217,23 @@ function scene(){
  if(drag?.target)drawSnapGuide(root,drag.target);
  for(const f of separation||(assembly&&assembly.progress<.66)?[]:s.flows){
   const to=layout.get(f.to),from=layout.get(f.from);
-  const p=to||from;if(!p)continue;
+  // A recorded transfer belongs only to its original, still-connected stack.
+  if((f.from!=null&&(!from||from.group!==f.group))||(f.to!=null&&(!to||to.group!==f.group)))continue;
+  const p=from||to;if(!p)continue;
   // Small openings emit a narrow trickle near the exposed edge of the passage.
   const source=from?cupOf(s,f.from):null,closure=source?membraneClosure(source):0;
-  const fraction=1-closure/100;
+  const fraction=1-closure/100;if(fraction<=0)continue;
   const sweep=design.initialSweep+(2*Math.PI*(design.sectors-1)/design.sectors-design.initialSweep)*closure/100;
   const a=sweep/2+(design.cupView.orientation+(source?.rotation||0))*Math.PI/180;
   const off=source?design.radius*p.sc*.65*closure/100:0;
   const streamX=p.cx+off*Math.cos(a);
   const y1=from?from.bottom+off*Math.sin(a)*Math.cos(design.cupView.tilt):to.top-29;
-  const y2=to?Math.max(y1+7,to.top+Math.min(8,(to.bottom-to.top)*.3)):(from.drainY||from.bottom+25);
-  const count=f.to?Math.min(12,Math.max(1,Math.ceil(f.amount/9))):Math.min(32,Math.max(1,Math.ceil(f.amount/4))),material=ingredients[f.kind];
+  // End at the actual receiving surface (or the empty floor), not a fixed
+  // distance below the top rim. A packed, connected column has no air gap.
+  if(from&&to?.full)continue;
+  const y2=to?to.fillY+off*Math.sin(a)*Math.cos(design.cupView.tilt):(from.drainY||from.bottom+25);
+  if(y2<=y1)continue;
+  const count=to?Math.min(48,Math.max(1,Math.ceil(f.amount/9)*Math.ceil((y2-y1)/35))):Math.min(32,Math.max(1,Math.ceil(f.amount/4))),material=ingredients[f.kind];
   for(let i=0;i<count;i++){
    const q=((i*17+frame*29)%100)/100;
    svg(root,"circle",{cx:streamX+((i*19)%17-8)*Math.max(.55,p.sc)*Math.max(.15,fraction)*(f.to?1:1+q),cy:y1+(y2-y1)*q,r:material.grain*.8,fill:"var(--motion)",opacity:f.to?.95:Math.max(.08,1-q*q),class:"lab-flow"});
@@ -237,7 +247,7 @@ function startPour(g,kind){
 }
 function tapBag(kind){
  if(assembly||gateMotion||separation||demo)return;
- if(s.pouring?.kind===kind){s.pouring=null;say("");render();return}
+ if(s.pouring?.kind===kind){s.pouring=null;s.flows=s.flows.filter(f=>f.from!==null);say("");render();return}
  const g=group()||s.groups[0];
  if(!g){say("Add a cup.");return}
  if(g.top){say("Remove the top lid to pour.");return}
@@ -343,6 +353,7 @@ function startAssembly(upperId,lowerId,{saved=false}={}){
  let yy=up.bottom-groupH(u);for(const id of u.ids){origins[id]={cx:up.cx,top:yy};yy+=cupH(cupOf(s,id))+SEAM}
  const lowerH=groupH(l),lowerIds=l.ids.slice();yy=lp.bottom-lowerH;for(const id of lowerIds){origins[id]={cx:lp.cx,top:yy};yy+=cupH(cupOf(s,id))+SEAM}
  const result=assemble(s,upperId,lowerId);if(!result)return false;
+ s.flows=[];
  const merged=s.groups.find(g=>g.id===upperId);merged.pose={cx:demo&&s.groups.length>1?up.cx:lp.cx,bottom:Math.max(demo&&s.groups.length>1?up.bottom+SEAM+lowerH:lp.bottom,HEAD+groupH(merged))};
  joining=null;palette=false;say("");s.selected=result.gate;
  let relocation=null;
