@@ -109,10 +109,11 @@ export function assemble(s,upperId,lowerId){
  const upper=s.groups.find(g=>g.id===upperId),lower=s.groups.find(g=>g.id===lowerId);
  if(!canJoin(s,upper,lower))return null;
  const moving=upper.ids.slice(),gate=moving.at(-1),wasClosed=cupOf(s,gate).closed;
+ const targetRotation=cupOf(s,lower.ids[0]).rotation;
  if(!join(s,upperId,lowerId))return null;
- return {moving,gate,wasClosed};
+ return {moving,gate,wasClosed,targetRotation};
 }
-export function finishAssembly(s,assembly,rotation){
- for(const id of assembly.moving)cupOf(s,id).rotation+=rotation;
+export function finishAssembly(s,assembly){
+ for(const id of assembly.moving)cupOf(s,id).rotation=assembly.targetRotation;
  cupOf(s,assembly.gate).closed=false;
 }

@@ -1,4 +1,4 @@
-import {design,membraneModel,project,triangles,terms} from "./model.js";
+import {design,membraneModel,project,triangles,terms,lockOrientation} from "./model.js";
 const $=id=>document.getElementById(id);
 const S="http://www.w3.org/2000/svg";
 function node(tag,attrs={},content){const e=document.createElementNS(S,tag);for(const [k,v] of Object.entries(attrs))e.setAttribute(k,v);if(content!==undefined)e.textContent=content;return e}
@@ -150,7 +150,7 @@ function stack(){
  let bottom=base,layout=[];
  for(let i=heights.length-1;i>=0;i--){layout.unshift({i,top:bottom-heights[i],height:heights[i]});bottom-=heights[i]+gap+seam}
  for(const m of layout){
-  const rotation=(heights.length-1-m.i)*turn*d.stack.illustrativeRotation;
+  const rotation=lockOrientation(turn,heights.length-1-m.i);
   drawCup(root,{cx,top:m.top,height:m.height,scale,p:0,capacity:d.stack.exampleVolumes[m.i]*4,id:"stack-"+m.i,rotation,moving:stackMoving&&m.i<heights.length-1});
   if(m.i<heights.length-1&&gap>16){const y=m.top+m.height+seam+gap*.5;line(root,"M170 "+(y-4)+" v9 m-4 -4 l4 4 4 -4",stackMoving?"var(--motion)":"#aaaaaa",1.3)}
  }
@@ -166,16 +166,16 @@ function connector(){
  // Fixed receiving rim with three entry/retaining slots; rotating lugs are in a separate layer.
  band(root,proj,35,52,0,2*Math.PI,"#6e6e6e","#c1c1c1",1);
  for(let i=0;i<d.stack.lugCount;i++){
-  const a=rad(-90+i*120);
+  const a=rad(lockOrientation(0,1,-90+i*120));
   band(root,proj,36,49,a-rad(8),a+rad(d.stack.illustrativeRotation+9),"#050505","#bcbcbc",.6);
   band(root,proj,35,52,a-rad(8),a+rad(8),"#050505","#b5b5b5",.6);
  }
  const r=40+12*(1-seated);
  for(let i=0;i<d.stack.lugCount;i++){
-  const a=rad(-90+i*120+turn*d.stack.illustrativeRotation);
+  const a=rad(lockOrientation(turn,1,-90+i*120));
   band(root,proj,r-5,r+5,a-rad(6),a+rad(6),"#bbbbbb",stackMoving?"var(--motion)":"#777777",.8);
  }
- const a=rad(-90+turn*d.stack.illustrativeRotation);
+ const a=rad(lockOrientation(turn,1,-90));
  line(root,"M"+proj([53*Math.cos(a),53*Math.sin(a)]).join(" ")+" L"+proj([59*Math.cos(a),59*Math.sin(a)]).join(" "),stackMoving?"var(--motion)":"#dddddd",2);
  if(q>=.66&&q<1)rotationArrow(root,cx,cy,62,62,false,stackMoving);
  label(root,cx,139,q===1?"locked":q<.66?"align":"twist",{"text-anchor":"middle","font-size":10,fill:"#aeaeae"});

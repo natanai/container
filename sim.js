@@ -1,4 +1,4 @@
-import {design} from "./model.js";
+import {design,lockOrientation} from "./model.js";
 import {drawCup,drawLid,cupHeight} from "./app.js";
 import {UNIT,CAPACITIES,MAX_CUPS,ingredients,amount,groupOf,cupOf,fresh,addCup,tick,split,canJoin,join,removeCup,totals,valid,volume,assemble,finishAssembly,reachableRoom} from "./sim-model.js";
 const $=id=>document.getElementById(id),NS="http://www.w3.org/2000/svg";
@@ -116,7 +116,10 @@ function scene(){
     const cupMoving=!!moving&&progress<.59,membraneMoving=gateMotion?.id===id||(assembly?.gate===id&&progress>=.66&&progress<1&&assembly.wasClosed);
     const pos=gateMotion?.id===id?gateMotion.pos:assembly?.gate===id&&assembly.wasClosed?Math.round((100*(1-opening))/10)*10:(c.closed?100:0);
     const y=top-(moving?26*(1-seating):0);
-    drawCup(root,{cx,top:y,height:h,scale:sc,p:pos,flour:amount(c)/250,capacity:c.capacity/250,contents:c.layers.map(l=>({amount:l.amount/250,...ingredients[l.kind]})),selected:s.selected===id&&s.groups.length>1,id:"lab-"+id,rotation:c.rotation+(moving?design.stack.illustrativeRotation*turning:0),surface:!prev||prev.closed||!amount(prev),moving:cupMoving,membraneMoving});
+    // Approach the entry angle before seating; the lock turn ends at the lower cup’s orientation.
+    const entry=moving?lockOrientation(0,1,assembly.targetRotation):c.rotation;
+    const rotation=moving?(progress<.26?c.rotation+(entry-c.rotation)*seating:lockOrientation(turning,1,assembly.targetRotation)):c.rotation;
+    drawCup(root,{cx,top:y,height:h,scale:sc,p:pos,flour:amount(c)/250,capacity:c.capacity/250,contents:c.layers.map(l=>({amount:l.amount/250,...ingredients[l.kind]})),selected:s.selected===id&&s.groups.length>1,id:"lab-"+id,rotation,surface:!prev||prev.closed||!amount(prev),moving:cupMoving,membraneMoving});
     // Canonical renderer works in quarter-cup visual units, while quantities remain thousandths.
     if(assembly?.gate===id&&progress>=.26&&progress<.59){const rr=design.outerRadius*sc+8,ey=rr*.24;svg(root,"path",{d:"M"+(cx-rr)+" "+(y+h)+" A"+rr+" "+ey+" 0 0 0 "+(cx+rr*.82)+" "+(y+h+ey*.6)+" l-8 1 m8 -1 l-3 7",stroke:"var(--motion)","stroke-width":1.8,fill:"none","pointer-events":"none"})}
     // Minimum tap target; actual gate has its own compact hit region.
@@ -274,7 +277,7 @@ function startAssembly(upperId,lowerId,{saved=false}={}){
  joining=null;palette=false;say("");s.selected=result.gate;
  const reduce=globalThis.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
  if(reduce||typeof requestAnimationFrame!=="function"){
-  finishAssembly(s,result,design.stack.illustrativeRotation);render();return true
+  finishAssembly(s,result);render();return true
  }
  assembly={...result,progress:0};render();
  let start=null;
@@ -282,7 +285,7 @@ function startAssembly(upperId,lowerId,{saved=false}={}){
   if(!assembly)return;
   if(start===null)start=time;
   assembly.progress=Math.min(1,(time-start)/1450);
-  if(assembly.progress===1){finishAssembly(s,assembly,design.stack.illustrativeRotation);assembly=null;if(!valid(s))throw Error("Invalid assembly");render();return}
+  if(assembly.progress===1){finishAssembly(s,assembly);assembly=null;if(!valid(s))throw Error("Invalid assembly");render();return}
   scene();requestAnimationFrame(advance)
  };
  requestAnimationFrame(advance);return true

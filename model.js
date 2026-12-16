@@ -12,6 +12,11 @@ export const design = Object.freeze({
   stack: Object.freeze({exampleVolumes: [2,1,.5], connector: "proposed bayonet-style rim", status:"unverified", engagementDepth: 8, lugCount: 3, illustrativeRotation: 25}),
   status: Object.freeze({membrane:"Approved visual concept; unverified mechanism", connector:"Proposed geometry; not approved or tested", physical:"No validated sealing, retraction, load or volumetric performance"})
 });
+// The locked pose is the reference; entry is one lock turn before it.
+// Multiple simultaneous junctions have cumulative entry offsets, not cumulative locked offsets.
+export function lockOrientation(turn,interfaces=1,target=0){
+ return target-(1-Math.max(0,Math.min(1,turn)))*interfaces*design.stack.illustrativeRotation;
+}
 export function membraneModel(p){
  const N=design.sectors,M=design.radialSteps,R=design.radius,rest=[[0,0,0]],pts=[],edges=[],faces=[];
  const idx=(r,i)=>1+(r-1)*N+(i+N)%N;
