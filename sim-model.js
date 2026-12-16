@@ -1,7 +1,7 @@
 // Ideal-volume sandbox. All amounts are integer thousandths of a US cup.
 export const UNIT=1000, CAPACITIES=[250,500,1000,2000,4000], MAX_CUPS=8;
 export const ingredients=Object.freeze({
- flour:{name:"flour",color:"#ded4b9",surface:"#f3ead7",rate:105,grain:1}
+ flour:{name:"flour",color:"#d4d4d4",surface:"#ebebeb",rate:105,grain:1}
 });
 // Rates are demonstration parameters per 100ms tick, not measured material properties.
 export const amount=c=>c.layers.reduce((n,l)=>n+l.amount,0);

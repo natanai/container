@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark light"><meta name="theme-color" content="#000000"><link rel="icon" href="./favicon.svg" type="image/svg+xml"><title>container</title><link rel="stylesheet" href="./style.css"></head>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark"><meta name="theme-color" content="#000000"><link rel="icon" href="./favicon.svg" type="image/svg+xml"><title>container</title><link rel="stylesheet" href="./style.css"></head>
 <body><main>
 <div class="toolbar"><button id="labels" aria-pressed="false" aria-label="Toggle illustration labels" title="Labels"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7v.1"/></svg></button></div>
 
@@ -7,7 +7,7 @@
 <div class="card">
 <div class="segmented" role="group" aria-label="View"><button data-view="angled" aria-pressed="true">Cutaway</button><button data-view="top" aria-pressed="false">Top</button></div>
 <svg id="gate" viewBox="0 0 340 330" role="img" aria-label="Circular membrane with fixed anchor, single cord and traveling attachment"></svg>
-<div id="legend" class="legend" hidden><span><i style="--swatch:#8cae99"></i>Flexible membrane</span><span><i style="--swatch:#c29b60"></i>Moving attachment</span><span><i style="--swatch:#555e57"></i>Single cord</span></div>
+<div id="legend" class="legend" hidden><span><i style="--swatch:#a5a5a5"></i>Flexible membrane</span><span><i style="--swatch:var(--focus)"></i>Moving attachment</span><span><i style="--swatch:#5c5c5c"></i>Single cord</span></div>
 <div class="controls"><div class="control-title"><label for="position">membrane</label><output id="percent" for="position" aria-live="polite">84% closed</output></div><input id="position" aria-label="Membrane closure" type="range" min="0" max="100" step="1" value="84"><div class="state-actions"><button id="release" class="state-action" aria-pressed="false"><span class="state-symbol open-symbol" aria-hidden="true"></span>Open</button><button id="close-gate" class="state-action" aria-pressed="false"><span class="state-symbol closed-symbol" aria-hidden="true"></span>Close</button></div></div>
 </div></section>
 <section aria-label="Stack and proposed interlock">
