@@ -130,3 +130,11 @@ button:focus-visible,input:focus-visible,.lab button:focus-visible{outline:1px d
 .lab[data-demo=true] .lab-message{display:none}
 
 .lab-stage .seam-control:hover + .separation-icon,.lab-stage .seam-control:focus-visible + .separation-icon{stroke:var(--focus)}
+
+/* Slow, small outward motion; the real parts alone turn red when manipulated. */
+.separation-up{animation:seam-up 1.9s ease-in-out infinite}
+.separation-down{animation:seam-down 1.9s ease-in-out infinite}
+@keyframes seam-up{0%,25%,100%{transform:translateY(0)}55%,75%{transform:translateY(-2px)}}
+@keyframes seam-down{0%,25%,100%{transform:translateY(0)}55%,75%{transform:translateY(2px)}}
+
+.lab-stage{overscroll-behavior:contain;min-height:0}.lab-stage>svg{flex:none;max-height:none}.lab-stage .separation-icon{pointer-events:none}
